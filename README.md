@@ -27,8 +27,9 @@ lower order term, with explicit bounds for *m* ≥ 2^128. The exact number is op
 ## Proof status
 
 AI systems developed, wrote and checked the proofs under Sinity's direction.
-There has been no independent human review. The papers on counting,
-products and memory have written proofs only. In the paper on prediction Lean verifies Theorem 1 (an inequality for all
+There has been no independent human review. The papers on counting
+and memory have written proofs only. In the paper on products Lean verifies the inequality behind the
+lower bound; the upper bound has a written proof. In the paper on prediction Lean verifies Theorem 1 (an inequality for all
 finite graphs) and Theorem 2 (the bound for the loss). Its other results,
 including those for the cube, have written proofs. The constant 0.2105 uses a short computation in exact
 rational arithmetic, which needs only the Python standard library:
@@ -42,17 +43,18 @@ results. It was not exhaustive, and no claim of priority is made.
 
 Run `pdflatex` twice on the source with TeX Live 2025.
 
-The Lean files in `prediction` need Lean 4.37.1 and Mathlib:
+The Lean files in `prediction` and `products` need Lean 4.37.1 and Mathlib:
 
 ```sh
 git clone --depth 1 --branch v4.37.1 https://github.com/leanprover-community/mathlib4.git mathlib4
 (cd mathlib4 && git rev-parse HEAD && lake exe cache get)
 prediction/check.sh mathlib4
+products/check.sh mathlib4
 ```
 
-The expected commit is `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`. The script
-compiles both files in a fresh directory and fails unless the six statements
-listed in the paper use only `propext`, `Classical.choice` and `Quot.sound`.
+The expected commit is `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`. The scripts
+compile the files in a fresh directory and fail unless the main statements, which are
+named in the papers, use only `propext`, `Classical.choice` and `Quot.sound`.
 
 Code is under the [Apache License 2.0](LICENSE). The papers are under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
