@@ -10,6 +10,7 @@ closed tours of all words of *d* bits that flip one bit at a time.
 | --- | --- | --- |
 | [Counting Hamilton cycles in the hypercube up to a bounded additive term](cube/hamilton-cubes.pdf) ([source](cube/hamilton-cubes.tex)) | How many Hamilton cycles *H*(*d*) does the *d*-cube have? | (*d* − 0.2105)/e ≤ *H*(*d*)^(1/2^*d*) ≤ *d*/e + O(*d*^(−1/10)) for all large *d* |
 | [How many factors make a Cartesian product Hamiltonian?](products/hamilton-products.pdf) ([source](products/hamilton-products.tex)) | Multiply connected graphs with at most *m* vertices each. How many factors force a Hamilton cycle? | At worst ½ *m* log *m* + (log 2) *m* + o(*m*), if some factor is not bipartite or has two equal parts. Without such a factor there is never one. |
+| [Predicting the next step of a random Hamilton cycle](prediction/hamilton-prediction.pdf) ([source](prediction/hamilton-prediction.tex)) | How well can one guess the next vertex of a random Hamilton cycle from its past? | On graphs with many Hamilton cycles, choosing uniformly among the unvisited neighbours is essentially optimal. On the *d*-cube the loss per step is log *d* − 1 + o(1). |
 
 [Mütze's survey of Gray codes](https://www.combinatorics.org/ojs/index.php/eljc/article/view/ds26)
 (Section 3.11, P12) records *H*(*d*)^(1/2^*d*) = (λ + o(1)) *d*/e with λ between
@@ -25,18 +26,32 @@ lower order term, with explicit bounds for *m* ≥ 2^128. The exact number is op
 ## Proof status
 
 AI systems developed, wrote and checked the proofs under Sinity's direction.
-There has been no independent human review. The proofs are written proofs and
-are not formalized. The constant 0.2105 uses a short computation in exact
+There has been no independent human review. The first two papers have written
+proofs only. In the third one Lean verifies Theorem 1 (an inequality for all
+finite graphs) and Theorem 2 (the bound for the loss). Its other results,
+including those for the cube, have written proofs. The constant 0.2105 uses a short computation in exact
 rational arithmetic, which needs only the Python standard library:
 
     python3 cube/constant.py
 
-A literature search on 27 December 2026 found no earlier proof of either
-theorem. It was not exhaustive, and no claim of priority is made.
+A literature search on 27 December 2026 found no earlier proof of these
+results. It was not exhaustive, and no claim of priority is made.
 
 ## Building
 
 Run `pdflatex` twice on the source with TeX Live 2025.
+
+The Lean files in `prediction` need Lean 4.37.1 and Mathlib:
+
+```sh
+git clone --depth 1 --branch v4.37.1 https://github.com/leanprover-community/mathlib4.git mathlib4
+(cd mathlib4 && git rev-parse HEAD && lake exe cache get)
+prediction/check.sh mathlib4
+```
+
+The expected commit is `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`. The script
+compiles both files in a fresh directory and fails unless the six statements
+listed in the paper use only `propext`, `Classical.choice` and `Quot.sound`.
 
 Code is under the [Apache License 2.0](LICENSE). The papers are under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
