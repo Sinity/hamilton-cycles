@@ -9,12 +9,18 @@ closed tours of all words of *d* bits that flip one bit at a time.
 | Paper | Question | Answer |
 | --- | --- | --- |
 | [Counting Hamilton cycles in the hypercube up to a bounded additive term](cube/hamilton-cubes.pdf) ([source](cube/hamilton-cubes.tex)) | How many Hamilton cycles *H*(*d*) does the *d*-cube have? | (*d* − 0.2105)/e ≤ *H*(*d*)^(1/2^*d*) ≤ *d*/e + O(*d*^(−1/10)) for all large *d* |
+| [How many factors make a Cartesian product Hamiltonian?](products/hamilton-products.pdf) ([source](products/hamilton-products.tex)) | Multiply connected graphs with at most *m* vertices each. How many factors force a Hamilton cycle? | At worst ½ *m* log *m* + (log 2) *m* + o(*m*), if some factor is not bipartite or has two equal parts. Without such a factor there is never one. |
 
 [Mütze's survey of Gray codes](https://www.combinatorics.org/ojs/index.php/eljc/article/view/ds26)
 (Section 3.11, P12) records *H*(*d*)^(1/2^*d*) = (λ + o(1)) *d*/e with λ between
 1/4 and 1, the lower end due to Knuth, and asks for better bounds on λ. The
 theorem gives λ = 1. Whether the difference from *d*/e converges is open, and
 the proof gives no explicit *d* from which the bounds hold.
+
+[Geisler](https://arxiv.org/abs/2612.28690) proved in December 2026 that products
+of many connected *regular* graphs of bounded order are Hamiltonian. The second
+paper allows irregular factors and finds the number of factors needed up to a
+lower order term, with explicit bounds for *m* ≥ 2^128. The exact number is open.
 
 ## Proof status
 
@@ -25,8 +31,8 @@ rational arithmetic, which needs only the Python standard library:
 
     python3 cube/constant.py
 
-A literature search on 27 December 2026 found no earlier proof of the theorem.
-It was not exhaustive, and no claim of priority is made.
+A literature search on 27 December 2026 found no earlier proof of either
+theorem. It was not exhaustive, and no claim of priority is made.
 
 ## Building
 
