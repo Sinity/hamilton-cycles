@@ -11,6 +11,7 @@ closed tours of all words of *d* bits that flip one bit at a time.
 | [Counting Hamilton cycles in the hypercube up to a bounded additive term](cube/hamilton-cubes.pdf) ([source](cube/hamilton-cubes.tex)) | How many Hamilton cycles *H*(*d*) does the *d*-cube have? | (*d* − 0.2105)/e ≤ *H*(*d*)^(1/2^*d*) ≤ *d*/e + O(*d*^(−1/10)) for all large *d* |
 | [How many factors make a Cartesian product Hamiltonian?](products/hamilton-products.pdf) ([source](products/hamilton-products.tex)) | Multiply connected graphs with at most *m* vertices each. How many factors force a Hamilton cycle? | At worst ½ *m* log *m* + (log 2) *m* + o(*m*), if some factor is not bipartite or has two equal parts. Without such a factor there is never one. |
 | [Predicting the next step of a random Hamilton cycle](prediction/hamilton-prediction.pdf) ([source](prediction/hamilton-prediction.tex)) | How well can one guess the next vertex of a random Hamilton cycle from its past? | On graphs with many Hamilton cycles, choosing uniformly among the unvisited neighbours is essentially optimal. On the *d*-cube the loss per step is log *d* − 1 + o(1). |
+| [Predicting a random Hamilton cycle of the hypercube takes linear memory](memory/hamilton-memory.pdf) ([source](memory/hamilton-memory.tex)) | How much of this is left with *b* bits of memory? | With *N* = 2^*d* vertices, only O(1/log(*N*/*b*)) of the one nat per step that is gained by remembering all visited vertices. |
 
 [Mütze's survey of Gray codes](https://www.combinatorics.org/ojs/index.php/eljc/article/view/ds26)
 (Section 3.11, P12) records *H*(*d*)^(1/2^*d*) = (λ + o(1)) *d*/e with λ between
@@ -26,8 +27,8 @@ lower order term, with explicit bounds for *m* ≥ 2^128. The exact number is op
 ## Proof status
 
 AI systems developed, wrote and checked the proofs under Sinity's direction.
-There has been no independent human review. The first two papers have written
-proofs only. In the third one Lean verifies Theorem 1 (an inequality for all
+There has been no independent human review. The papers on counting,
+products and memory have written proofs only. In the paper on prediction Lean verifies Theorem 1 (an inequality for all
 finite graphs) and Theorem 2 (the bound for the loss). Its other results,
 including those for the cube, have written proofs. The constant 0.2105 uses a short computation in exact
 rational arithmetic, which needs only the Python standard library:
