@@ -77,3 +77,18 @@ Run these commands with Python 3.10 or later from the repository root.
 The first counts 17,008 paths in the example. The other programs each construct and verify 21,380 paths for orbit representatives in the finite part of the proof. One uses permutations and the other generates the orbits by adjacent swaps. The proof relies on these finite cases. No Lean verification. To rebuild the PDF, run `pdflatex -halt-on-error johnson.tex` three times in its directory with TeX Live 2025.
 
 AI systems developed and checked this preprint under Sinity’s direction. No human peer review or priority claim. Code under Apache 2.0 and text under CC BY 4.0.
+
+## How many Hamilton cycles can a Halin graph have?
+
+[Preprint](halin/halin.pdf) · [LaTeX](halin/halin.tex) · [Recurrence and certificate](halin/halin.py) · [Direct enumeration](halin/check_halin.py)
+
+For each order n ≥ 4, a recurrence gives the maximum and a plane tree attaining it. The maximum grows as the square root of the golden ratio raised to the power n, up to constant factors. This addresses [MathOverflow 308506](https://mathoverflow.net/questions/308506). The family in Gordon Royle’s comment has a smaller exponential rate.
+
+Run the following from the repository root with Python 3.10 or later.
+
+    python3 -IB halin/halin.py 32
+    python3 -B halin/check_halin.py
+
+The upper bound uses 164 exact closure checks. The first command verifies them and prints maxima and examples through 32 vertices. The second counts cycles by direct search on 988 leaf-rooted plane trees through order twelve and checks maximizing examples through order 24. To rebuild the PDF, run `pdflatex -halt-on-error halin.tex` three times in its directory with TeX Live 2025.
+
+Computer-assisted proof, no Lean verification. AI systems developed and checked this preprint under Sinity’s direction. No human peer review or priority claim. Code under Apache 2.0 and text under CC BY 4.0.

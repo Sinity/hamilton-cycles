@@ -1,0 +1,109 @@
+% Copyright 2026 Sinity. CC BY 4.0
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=27mm,vmargin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,xcolor,booktabs}
+\definecolor{ink}{HTML}{135675}
+\usepackage[colorlinks,allcolors=ink,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={How many Hamilton cycles can a Halin graph have?},pdfauthor={Sinity}}
+\title{How many Hamilton cycles can a Halin graph have?}
+\author{Sinity}
+\date{Research preprint \quad 28 December 2026}
+\raggedbottom
+\begin{document}
+\maketitle
+\begin{abstract}
+Among Halin graphs of order $n$ the maximum number of undirected Hamilton cycles grows as the square root of the golden ratio raised to the power $n$, up to constant factors. A recurrence gives the exact maximum and an extremizing tree for each $n$. An integer certificate with 164 checks proves the upper bound.
+\end{abstract}
+
+\section{Three ways through a branch}
+Take a plane tree with no degree-two vertices and at least three leaves. Join the leaves in plane order by a cycle called the rim. Count Hamilton cycles as edge sets, without specifying an orientation or starting vertex. Write $M(n)$ for the maximum over such Halin graphs of order $n$.
+
+\medskip\noindent\textbf{Theorem.}
+For $\lambda=\sqrt{(1+\sqrt5)/2}$ and $n\ge4$ we have
+\[
+ M(n)=\Theta(\lambda^n),\qquad M(n)\le2\lambda^n .
+\]
+The recurrence in Section~2 computes $M(n)$ and produces a maximizing graph.
+
+This addresses the counting question of Manfred Weis, \href{https://mathoverflow.net/questions/308506}{MathOverflow 308506}. Edge weights matter for the travelling salesman problem of Cornu\'ejols, Naddef and Pulleyblank (1983), but play no role in this count. \href{https://mathoverflow.net/posts/comments/768669}{Gordon Royle's comment} points to a family with $k\,2^{k-2}$ cycles at order $4k+1$. Its growth rate $2^{1/4}$ is smaller than $\lambda$, ruling out eventual optimality for that family.
+
+Root the tree at a leaf. Each downward branch has three edges to its complement. They are the parent edge $P$ and the rim edges $L,R$ before and after its interval of leaves. This applies both to a single leaf and to the entire branch below the root. A spanning cycle crosses the cut a positive even number of times, hence twice. Inside the branch it forms a single spanning path. A separate cycle would have no way to reach the outside.
+
+Record the numbers $(a,b,c)$ of spanning paths using the respective pairs
+$LR,LP,RP$ of boundary edges. Count a path consisting of one vertex when the branch is a leaf, giving $(1,1,1)$. For the whole branch below the root, each path closes uniquely at the root leaf. Thus the total is $a+b+c$.
+
+\newpage
+\section{An exact recurrence and examples}
+For an ordered list of $d$ child branches put
+\[
+ p=\prod_i a_i,\qquad u=c_1\prod_{i>1}a_i,\qquad
+ v=b_d\prod_{i<d}a_i,\qquad
+ x=\sum_{i=1}^{d-1}b_i c_{i+1}\prod_{j\ne i,i+1}a_j.
+\]
+Adding a parent with $d\ge2$ gives $(x,v,u)$. With $L,P$ used and $R$ absent, the last child must use its parent edge. No other child can, since the new vertex already has degree two on the path. All intervening rim edges are forced. This gives $v$, and reversal gives $u$. With $L,R$ used and $P$ absent, exactly two children use parent edges. Omitting an intervening rim edge consumes two such edges, one at each adjacent child. Exactly one rim edge must be omitted since otherwise no child uses a parent edge. Each choice gives a single spanning path by replacing that rim link with the detour through the new vertex. This gives $x$.
+
+Let $B_s$ contain the branch triples of size $s$ and $F_s$ the list quadruples of total size $s$. Start with $B_1=\{(1,1,1)\}$, $B_2=\varnothing$. In increasing order $s\ge1$ form
+\begin{align*}
+ D_s &= \bigcup_{i=1}^{s-1}\{(pa,ua,pb,xa+vc):(p,u,v,x)\in F_i,\ (a,b,c)\in B_{s-i}\},\\
+ F_s &= D_s\cup\{(a,c,b,0):(a,b,c)\in B_s\},\\
+ B_{s+1} &= \{(x,v,u):(p,u,v,x)\in D_s\}.
+\end{align*}
+The first line appends a final child. Thus $D_s$ includes precisely lists of length at least two. Only these can take a parent. Every derivation produces a plane tree after adding the root leaf, and every eligible tree occurs. Consequently
+\[
+ M(n)=\max_{(a,b,c)\in B_{n-1}}(a+b+c).
+\]
+Keep a derivation per vector. Write \texttt{L} for a leaf and parenthesize each child list, omitting the extra root leaf. Here are maximizing examples.
+\begin{center}
+\begin{tabular}{rrl}
+\toprule
+$n$ & $M(n)$ & Branch below the root\\
+\midrule
+4&3&\texttt{(LL)}\\
+10&11&\texttt{((LLLL)LLL)}\\
+12&18&\texttt{((LLLLL)LLLL)}\\
+18&73&\texttt{(((LLLLL)LLLLL)LLLL)}\\
+24&306&\texttt{((((LLLLL)LLLLL)LLLLL)LLLL)}\\
+30&1293&\texttt{(((((LLLLL)LLLLL)LLLLL)LLLLL)LLLL)}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Within one size and type we may discard vectors bounded coordinatewise by convex combinations of retained vectors. Every fixed context is linear with nonnegative coefficients in a single occurrence, so one retained replacement does at least as well. Form the branch triples from $D_s$ before pruning $F_s$, as a singleton cannot take a parent. No polynomial running time is claimed.
+
+\newpage
+\section{The growth rate}
+Start with a parent and $d$ leaves for $2\le d\le7$. Its triple is $(d-1,1,1)$. Make this the first child of a new parent and follow it with five leaves. Each repetition adds six vertices and sends
+\[
+ (a,b,c)\longmapsto(4a+b,a,c).
+\]
+The first coordinate satisfies the recurrence with characteristic polynomial $z^2-4z-1$. Its positive initial values give a positive coefficient at the larger root $2+\sqrt5=\lambda^6$. The initial orders $d+2$ cover every residue modulo six. This proves the lower bound.
+
+\paragraph{Upper certificate.}
+Divide each vector by $\lambda$ to the power of its size. Write $[k;w]$ for $w/\lambda^k$. For each type take the nonnegative vectors bounded coordinatewise by some convex combination of the following generators.
+
+\medskip\noindent
+\textbf{Branches.}
+$[1;1,1,1]$, $[6;4,1,1]$, $[12;17,1,4]$, $[12;17,4,1]$.
+
+\medskip\noindent
+\textbf{Lists.}
+For $1\le i\le5$ take
+\[
+ [i;1,1,1,i-1],\qquad [i+6;4,a,b,4i-3]\quad ((a,b)=(4,1),(1,4)).
+\]
+Add $[15;16,4,4,40]$, $[16;16,4,4,56]$, $[12;17,1,4,0]$, $[12;17,4,1,0]$ and $[6;4,1,1,0]$.
+
+The supplied \texttt{halin.py} verifies the following finite statements. The four singleton lists belong to the list region. For every list generator and branch generator the append belongs to the list region, and its closure with a parent belongs to the branch region. The exponent adds at append and increases by one at closure. The maps are nonnegative and linear in each separate input. Expanding convex combinations therefore proves closure for all inputs in the two regions. The leaf is present, so induction covers every derivation. Finally every branch generator has coordinate sum at most $2\lambda$, giving $M(n)\le2\lambda^n$.
+
+\paragraph{How to check a transition.}
+For each target $[k;w]$ the program finds one or two generators $[k_i;v_i]$ and positive integers $d,z_i$ with
+\[
+ d w\le\sum_i z_i v_i,\qquad d\lambda^k\ge\sum_i z_i\lambda^{k_i}.
+\]
+The dominating weights $z_i\lambda^{k_i-k}/d$ sum to at most one. For example $[18;72,1,17]$ uses $d=1$ and one copy of $(4,1,1)$ at exponent six plus four of $(17,1,4)$ at exponent twelve, since $\lambda^{18}=\lambda^6+4\lambda^{12}$. Reduce powers by $\lambda^4=\lambda^2+1$ and bound each remaining signed monomial using the endpoints $1.2720196495$ and $1.2720196496$. The polynomial has opposite signs there and increases above one. The verifier uses integer arithmetic throughout. Of the 164 transitions, 122 use one generator and 42 use two.
+
+\smallskip\noindent{\small AI systems developed and checked this computer-assisted argument under Sinity's direction. No Lean verification, human peer review or priority claim.}
+\end{document}
