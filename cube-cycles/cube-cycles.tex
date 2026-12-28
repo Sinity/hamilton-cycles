@@ -1,0 +1,973 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% merged-paper.sty: sinity-paper with numbered sections, amsthm statements and a standard bibliography. 2026-12-28.
+% inline.py in this directory makes one self-contained .tex file.
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+
+\let\openbox\relax\usepackage{amsthm}
+\usepackage{enumitem}
+\setlist{topsep=2pt,itemsep=1.5pt,parsep=1pt,leftmargin=2em}
+\setlist[enumerate,1]{label=\textup{(\alph*)}}
+\let\@version\@empty\let\@flinks\@empty
+% --- sections
+\setcounter{secnumdepth}{2}
+\renewcommand{\@seccntformat}[1]{\textcolor{jade}{\csname the#1\endcsname}\hspace{.7em}}
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-18pt plus -4pt minus -2pt}{4pt}%
+  {\color{ink}\fontsize{17}{21}\selectfont\bfseries}}
+\renewcommand{\paragraph}[1]{\lead{#1}\ignorespaces}
+\numberwithin{equation}{section}
+% --- statements
+\newtheoremstyle{sinityplain}{9pt plus 2pt}{6pt plus 1pt}{\itshape}{0pt}{\color{jade}\sffamily\bfseries\small}{.}{.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont\sffamily\small(#3)}}}
+\newtheoremstyle{sinityremark}{7pt plus 1pt}{5pt plus 1pt}{}{0pt}{\color{jade}\sffamily\bfseries\small}{.}{.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont\sffamily\small(#3)}}}
+\theoremstyle{sinityplain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{sinityremark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem*{remark}{Remark}
+\renewcommand{\qedsymbol}{\textcolor{jade}{$\blacksquare$}}
+% --- abstract, status tags
+\renewenvironment{abstract}{\par\small\lead{Abstract.}}{\par\normalsize\vspace{4pt}}
+\newcommand{\status}[1]{\textcolor{clay}{\sffamily\small#1}}
+% --- Lean names may break after an underscore
+\newcommand{\lean@break}[1]{\ifx#1\relax\else#1\ifnum`#1=95 \discretionary{}{}{}\fi\ifnum`#1=46 \discretionary{}{}{}\fi\expandafter\lean@break\fi}
+\renewcommand{\lean}[1]{\leavevmode{\ttfamily\small\expandafter\lean@break\detokenize{#1}\relax}}
+% --- standard citations and bibliography
+\DeclareRobustCommand\cite{\@ifnextchar[{\@tempswatrue\@citex}{\@tempswafalse\@citex[]}}
+\renewenvironment{thebibliography}[1]{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak\small
+  \list{\@biblabel{\@arabic\c@enumiv}}{\settowidth\labelwidth{\@biblabel{#1}}\leftmargin\labelwidth\advance\leftmargin\labelsep
+  \itemsep2pt\parsep0pt\@openbib@code\usecounter{enumiv}\let\p@enumiv\@empty\renewcommand\theenumiv{\@arabic\c@enumiv}}%
+  \sloppy\sfcode`\.\@m}{\endlist}
+\makeatother
+\field{HAMILTON CYCLES}\shorttitle{Counting and predicting Hamilton cycles of the hypercube}\paperdate{28 December 2026}
+\hypersetup{pdftitle={Counting and predicting Hamilton cycles of the hypercube},pdfsubject={The number of Hamilton cycles of the d-dimensional cube, and how well the next step of a random one can be guessed with full or bounded memory},pdfkeywords={hypercube, Gray code, Hamilton cycle, perfect matching, prediction, memory, entropy, Lean}}
+\newcommand{\E}{\mathbb E}\newcommand{\Prob}{\mathbb P}\renewcommand{\P}{\mathbb P}
+\newcommand{\F}{\mathcal F}\newcommand{\T}{\mathbb T}
+\DeclareMathOperator{\tr}{tr}\DeclareMathOperator{\pmt}{pm}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cC}{\mathcal C}\newcommand{\cE}{\mathcal E}\newcommand{\cL}{\mathcal L}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\bil}[2]{\langle #1,#2\rangle}
+\newcommand{\gain}{\mathsf G}
+\newcommand{\ld}{\Delta}
+\allowdisplaybreaks
+\begin{document}
+\papertitle[25]{Counting and predicting\\ Hamilton cycles of the hypercube}{AI systems developed the proofs, programs and text under Sinity's direction.}
+\begin{abstract}
+Let $H(d)$ be the number of Hamilton cycles of the $d$-dimensional hypercube, that is, of cyclic binary Gray codes up to rotation and reversal. We prove that for all large $d$
+\[
+ \frac{d-0.2105}e\ \le\ H(d)^{1/2^d}\ \le\ \frac de+O(d^{-1/10}).
+\]
+Hence at least a proportion $\exp(-0.2105\cdot2^d/d)$ of all $2$-factors of the cube are Hamilton cycles. We then follow a uniformly random Hamilton cycle and guess each next step. A predictor that remembers all visited vertices saves one nat per step compared with guessing uniformly among the $d$ directions. To remember more of the past is worth almost nothing, and a memory of $o(2^d)$ bits is also worth almost nothing, even if the predictor knows the current vertex and the time. The first of these two results rests on an inequality for all finite graphs, which is proved in Lean. It concerns the numbers of unvisited neighbours that a random Hamilton cycle finds.
+\end{abstract}
+
+\section{Results}
+\subsection{The number of cycles}
+Let $Q_d$ be the graph on $\{0,1\}^d$ in which words that differ in one coordinate are adjacent. Vertices and coordinates are labelled, and $N=2^d$. Let $H(d)$ be the number of Hamilton cycles of $Q_d$, counted as edge sets. Logarithms are natural.
+\begin{theorem}\label{main}
+There is $d_0$ such that for all $d\ge d_0$
+\[
+ \frac{d-0.2105}e\ \le\ H(d)^{1/2^d}\ \le\ \frac de+O(d^{-1/10}).
+\]
+\end{theorem}
+M\"utze's survey \cite[\S3.11, P12]{M} records $H(d)^{1/2^d}=(\lambda+o(1))\,d/e$ with $\lambda\in[\frac14,1]$ as the known range, the lower end due to Knuth, and asks to narrow it. Theorem~\ref{main} gives $\lambda=1$ and determines the root up to a bounded additive error. Perezhogin and Potapov \cite{PP} proved in 2001 that the number of $2$-factors is $\exp(2^d(\log d-1+o(1)))$, and gave a lower bound for $H(d)$ with half of that exponent. Feder and Subi obtained $\log H(d)\sim2^d\log d$ (see \cite{M}).
+
+Let $U(d)$ be the number of $2$-factors (spanning $2$-regular subgraphs) of $Q_d$ and $\pmt(G)$ the number of perfect matchings of a graph~$G$.
+\begin{corollary}\label{cor}
+As $d\to\infty$, $\pmt(Q_d)^{2/2^d}=\dfrac{d+1/2}e+O(d^{-1/10})$ and $U(d)^{1/2^d}=\dfrac de+O(d^{-1/10})$. For large $d$
+\[
+ H(d)\ge\exp(-0.2105\cdot2^d/d)\,U(d).
+\]
+\end{corollary}
+
+\subsection{Predicting the next step}
+A \emph{tour} is a directed Hamilton cycle of $Q_d$ started at $0$, written as $x_0=0,x_1,\dots,x_{N-1}$ with the closing step to $x_N=x_0$. There are $T_d=2H(d)$ tours. Probabilities for tours refer to the uniform distribution. A \emph{predictor} gives before each step a probability distribution on the $d$ directions. If $p_i$ is the probability it gave to the actual step at time~$i$, its \emph{loss} is $\frac1N\sum_{i<N}\log\frac1{p_i}$, and its \emph{gain} is
+\[
+ \gain=\log d-\frac1N\sum_{i<N}\log\frac1{p_i}.
+\]
+Uniform guessing has gain~$0$. First let the predictor know the whole past.
+\begin{theorem}\label{visited}
+\begin{enumerate}
+\item The predictor that chooses uniformly among the neighbours not yet visited has $\E|\gain-1|=O\bigl(\sqrt{(\log d)/d}\bigr)$.
+\item There is a constant $C_0$ such that every predictor that knows the whole past has $\gain\le1+C_0/d+u$ with probability at least $1-e^{-Nu}$, for all $u>0$ and $d\ge2$.
+\end{enumerate}
+\end{theorem}
+So knowing the visited vertices is worth one nat per step, and all other knowledge of the past is worth almost nothing. The next result says that the visited vertices cannot be summarized. A \emph{predictor with $b$ bits} is a machine with $2^b$ states. At time $i$ it knows its state, the time $i$ and the current vertex~$x_i$. It gives its distribution for the next direction, then sees the step and passes to a new state, which may depend on all of these data.
+\begin{theorem}\label{memory}
+There is a constant $C$ such that for all $d\ge2$, $0\le b<N/2$ and $\ell\ge1$ the following holds. Let $\ell$ predictors with $b$ bits be given, and let $\gain$ be the largest gain among them, where the initial state may be chosen after seeing the tour. Then
+\[
+ \gain\ \le\ C\Bigl(\frac1{\log(N/(b+1))}+\frac{\log\ell}N\Bigr)\qquad\text{with probability at least }1-2e^{-N/d}.
+\]
+\end{theorem}
+For a gain bounded away from $0$ one needs a number of bits proportional to $N$, even for a predictor that is chosen after seeing the tour from a list of $e^{o(N)}$ predictors. The probability of a fixed gain is much smaller still.
+\begin{theorem}\label{tail}
+There are constants $K,c>0$ such that for every $\varepsilon\in(0,1)$ and $d\ge d_0(\varepsilon)$, every predictor with $b\le e^{-K/\varepsilon}N$ bits satisfies
+\[
+ \P(\gain\ge\varepsilon)\le2\exp\Bigl(-\frac{c\,\varepsilon N\log(N/(b+1))}d\Bigr).
+\]
+\end{theorem}
+A \emph{generator with $b$ bits} writes a sequence of $N$ directions. In each step it uses its state, the time, the current vertex and fresh random bits to choose the next direction and the next state. It cannot read what it has written.
+\begin{corollary}\label{generator}
+Let $\mu$ be the distribution of the output of a generator with $b\le b_0N$ bits, and $\nu$ the uniform distribution on tours. Then for large $d$
+\[
+ 1-\|\mu-\nu\|_{\mathrm{TV}}\ \le\ 3\exp\Bigl(-\frac{c_0N\log(N/(b+1))}d\Bigr),
+\]
+where $b_0,c_0>0$ are constants.
+\end{corollary}
+A generator that fails has positive mass outside the set of tours. The statement would be wrong for the distribution conditioned on success, since independent uniform directions, conditioned on being a tour, are uniform on tours.
+
+\subsection{Unvisited neighbours in any graph}\label{s:anygraph}
+Theorem~\ref{visited}(a) is a case of results for all graphs with many Hamilton paths. Let $G$ be a finite simple graph with $N$ vertices and degrees $d_y\ge1$, and fix a vertex $o$. A \emph{path} below is a Hamilton path of $G$ starting at $o$, given as an ordering of the vertices. A directed Hamilton cycle, started at $o$ and without its closing step, is a path in this sense. For a path $\pi$ and a vertex $y$ let the \emph{rank} $r_y=r_y(\pi)$ be the number of neighbours of $y$ that come after~$y$. So $r_o=d_o$, the last vertex has rank $0$ and all others have positive rank. For $y\ne o$ we have $r_y<d_y$, since the predecessor of $y$ is a neighbour that comes earlier.
+
+\begin{theorem}\label{rank}
+Let $\mathcal T$ be any set of paths, and let $0\le a_{yj}\le1$ for $y\ne o$, $0\le j<d_y$. Then
+\[
+ \sum_{\pi\in\mathcal T}\ \prod_{y\ne o}a_{y,r_y(\pi)}\ \le\ \prod_{y\ne o}\frac1e\Bigl(\sum_{j<d_y}a_{yj}+1+\log(1+2d_y)\Bigr).
+\]
+\end{theorem}
+For $a=1$ this bounds the number of paths, similarly to Br\`egman's theorem. In general it says that the ranks have at most the exponential moments they would have if they were independent and uniform on $\{0,\dots,d_y-1\}$ and there were $\prod d_y/e$ paths, up to a small error for each vertex.
+
+Choosing uniformly among the unvisited neighbours produces the path $\pi$ with probability $\prod_y(r_y\vee1)^{-1}$, where $x\vee1=\max(x,1)$. Its loss per vertex on $\pi$ is therefore
+\[
+ L(\pi)=\frac1N\sum_y\log(r_y\vee1).
+\]
+Let $\pi$ be uniform in a nonempty set $\mathcal T$ of paths, and put
+\begin{align*}
+ h&=\frac{\log|\mathcal T|}N,&m&=\frac1N\sum_y\log d_y,\\
+ R&=\frac1N\sum_{y\ne o}\frac{2+\log(1+2d_y)}{d_y},&\epsilon&=\max\Bigl(0,\ \frac1N\sum_{y\ne o}(\log d_y-1)-h\Bigr).
+\end{align*}
+Any method of predicting the next vertex from the past has mean loss at least $h$ per vertex, because its probabilities of the paths sum to at most~$1$. In particular $\E L\ge h$.
+\begin{theorem}\label{loss}
+For $\pi$ uniform in $\mathcal T$
+\[
+ \E\,|L-(m-1)|\ \le\ 2\sqrt{2\Bigl(\epsilon+2R+\frac{\log2}N\Bigr)}+\frac2N+(m-1-h).
+\]
+\end{theorem}
+The next theorem concerns the ranks themselves. Let $F(t)$ be the proportion of vertices $y$ with $r_y\le t\,d_y$.
+\begin{theorem}\label{ranks}
+For $\pi$ uniform in $\mathcal T$
+\[
+ \E\sup_{0\le t\le1}|F(t)-t|\ \le\ \sqrt{2\Bigl(\epsilon+3R+\frac{\log(2N^2)}N\Bigr)}+\frac1N\sum_y\frac1{d_y}+\frac1N .
+\]
+If $G$ is $d$-regular, the total variation distance between the empirical distribution of $(r_y)_{y\ne o}$ and the uniform distribution on $\{0,\dots,d-1\}$ has mean at most $\sqrt{2(\epsilon+3R+(d+1)(\log2)/N)}+1/N$.
+\end{theorem}
+If most degrees are large, everything is small as soon as $h\ge m-1-o(1)$. This is a condition on the number of paths only.
+\begin{corollary}\label{cube}
+Let $\pi$ be a uniformly random directed Hamilton cycle of $Q_d$, started at a fixed vertex. As $d\to\infty$,
+\[
+ \E|L-(\log d-1)|=O\bigl(\sqrt{(\log d)/d}\bigr),\qquad \E L-h=O\bigl(\sqrt{(\log d)/d}\bigr),
+\]
+and the distances in Theorem~\ref{ranks} have mean $O(\sqrt{(\log d)/d})$.
+\end{corollary}
+
+\subsection{Method and earlier work}
+\paragraph{Part I, counting.} Write $p=d-1$, $n=2^p$, $K=n/p$. An error of order $K$ in $\log H(d)$ moves the root by a constant, so everything is done with errors $o(K)$. The dimension cost of passing from two copies of $Q_p$ to $Q_d$ is $2n\log(d/p)=2K+o(K)$. Section~\ref{s:pm} counts perfect matchings to the needed precision. Section~\ref{s:covers} bounds the number of $2$-factors with too many cycles, too many prescribed edges, or too many parallel edges. Section~\ref{s:join} joins two $2$-factors of $Q_p$ into a Hamilton cycle of $Q_d$ injectively. This alone gives $(d-1)/e-o(1)$. Section~\ref{s:switch} replaces shared pairs of horizontal edges by pairs of vertical ones, which recovers most of the remaining loss. Different choices can give the same result, and Section~\ref{s:undo} bounds this multiplicity by comparing with a random graph of prescribed degrees.
+
+\paragraph{Part II, predicting.} Section~\ref{s:ranks} proves the theorems on ranks by induction along the path. For Theorems~\ref{memory} and~\ref{tail} we use that there are about $(d/e)^N$ tours. So a description of tours that uses fewer than $N(\log d-1)$ nats can only work for few of them. A tour can be described by cutting it into pieces and revealing the pieces in random order. The saving of one nat per vertex comes from the vertices that were revealed earlier. If a predictor with little memory has a gain, we use it in half of the pieces and get a shorter description. This works if few edges of the cube run inside pieces, because revealing a whole piece at once is wasteful for such edges. That pieces have few inner edges is proved by another description. It reveals signs attached to the pieces and predicts that the tour stays near vertices with its own sign. The logarithmic Sobolev inequality then limits the number of inner edges. The precision needed for long pieces is $O(1/d)$ per vertex. For this we need Theorem~\ref{main}. The older asymptotic $\log H(d)\sim N\log d$ is too weak.
+
+\paragraph{Related work.} Counting by revealing a permutation in a suitable order is the idea of the entropy proofs of Br\`egman's theorem by Schrijver \cite{Sc} and Radhakrishnan \cite{R}. There the numbers of available choices are uniform because the order is random. In Theorem~\ref{rank} the order is the one of the path itself. Weighting the next vertex by its number of onward moves is Warnsdorff's old rule for knight's tours, and Cancela and Mordecki \cite{CM} use a randomized form of it for estimating their number. We use weights of this kind that are adapted to the given scores. Menuhin and Naor study the prediction of permutations, where the score is the number of correct guesses. In \cite{MN1} the guesser has bounded memory, and for a shuffled deck of $n$ cards $O(\log^2n)$ bits are nearly optimal, in contrast to Theorem~\ref{memory}. In \cite{MN} the dealer, who generates the permutation, has bounded memory and the guesser does not.
+
+\section{Perfect matchings}\label{s:pm}
+This is the first section of Part I. Here $D$ is the degree of a regular graph, and $m$ is half the number of its vertices.
+\begin{proposition}\label{pm}
+Let $G$ be a $D$-regular subgraph, on $2m>0$ vertices, of a hypercube of dimension at most $4D$. Then uniformly in $G$ as $D\to\infty$
+\[
+ \frac{\log\pmt(G)}m=\log D-1+\frac1{2D}+O(D^{-11/10}).
+\]
+\end{proposition}
+The lower bound is Schrijver's theorem \cite{S}, $\pmt(G)\ge\big((D-1)^{D-1}/D^{D-2}\big)^m$, valid for every $D$-regular bipartite graph. The rest of this section proves the upper bound. We use that two vertices of a hypercube have at most two common neighbours.
+
+For $z>0$ let $Z_G(z)=\sum_M z^{|M|}$ over all matchings $M$ of $G$, let $\Prob_z$ be the law on matchings with weights proportional to $z^{|M|}$, and $\rho=\rho(z)$ the expected fraction of unmatched vertices. Put $w=Dz$. Since $\mathrm d\log Z_G/\mathrm d\log z=m(1-\rho)$ and $\pmt(G)z^m\le Z_G(z)$, for every $z_0>0$
+\begin{equation}\label{int}
+ \frac{\log\pmt(G)}m\le\int_0^{z_0}(1-\rho(z))\frac{\mathrm dz}z-\log z_0 .
+\end{equation}
+
+\paragraph{Comparison with the regular tree.} Let $x\in(0,1)$ solve $1=x+(D-1)zx^2$ and let $y=1/(1+Dzx)$. Then $y<x$. For a path $\gamma=v_0\cdots v_j$ in $G$ let~$R_\gamma$ be the probability that $v_j$ is unmatched under $\Prob_z$ on $G-\{v_0,\dots,v_{j-1}\}$. Splitting by the partner of $v_j$,
+\[R_\gamma=\frac{Z_{G-\gamma}(z)}{Z_{G-\{v_0,\dots,v_{j-1}\}}(z)}=\Big(1+z\sum_{u}R_{\gamma u}\Big)^{-1},\]
+where $u$ runs over the neighbours of $v_j$ not on $\gamma$. Let $a_\gamma$ be the number of neighbours of $v_j$ among $v_0,\dots,v_{j-2}$. Subtracting the equations of $x$ and $y$,
+\begin{align*}
+ R_\gamma-x&=zxR_\gamma\Big(a_\gamma x-\sum_u(R_{\gamma u}-x)\Big)\quad(j\ge1),&
+ R_{v_0}-y&=-zyR_{v_0}\sum_u(R_{v_0u}-x).
+\end{align*}
+Iterating until paths are exhausted gives an exact expansion of $R_{v_0}-y$ in which a path of length $j\ge1$ contributes $(-1)^jy(zx)^{j+1}a_\gamma\prod_{i=0}^{j}R_{v_0\cdots v_i}$. The product telescopes to $Z_{G-\gamma}/Z_G$. If $j=2i+1$ this equals $z^{-(i+1)}$ times the probability that the edges number $1,3,\dots,2i+1$ of $\gamma$ all belong to the matching. Discarding the positive terms,
+\begin{equation}\label{neg}
+ R_{v_0}\ge y-y\sum_{i\ge1}(zx^2)^{i+1}\sum_{\gamma:\,|\gamma|=2i+1}a_\gamma\,\Prob_z(\text{edges }1,3,\dots,2i+1\text{ of }\gamma\text{ are matched}).
+\end{equation}
+Fix a matching $M$. Let $\Pi$ be its symmetric $0/1$ matrix (zero at unmatched vertices), $B$ the adjacency matrix of the edges of $G\setminus M$ joining matched vertices, and $C=\Pi B/(D-1)$. Consider a path in \eqref{neg} with all odd edges in $M$. A neighbour $v_l$ of the endpoint counted by $a_\gamma$ has $l$ even by parity, say $l=2(i+1-r)$ with $2\le r\le i+1$. The part from $v_l$ to the end, closed by the edge back to $v_l$, alternates between $M$ and $G\setminus M$ and is counted by a diagonal entry of $(\Pi B)^r$. The first $l$ steps, read backwards from $v_l$, alternate a step of $G\setminus M$, at most $D-1$ choices, and a forced one. Writing $s=(D-1)zx^2=1-x$ and
+$T_r=\E_z\tr(C^r)/(2m)$, averaging \eqref{neg} over $v_0$ and summing over $i$ gives
+\begin{equation}\label{rho}
+ \rho\ge y-\frac y{1-s}\sum_{r\ge2}s^rT_r\ \ge\ y-\sum_{r=2}^5s^rT_r-\frac{s^6}x\sup_{r\ge6}T_r .
+\end{equation}
+The second step uses $y<x=1-s<1$.
+
+\paragraph{Long walks.} The matrix $C$ is a contraction. By Weyl's inequality the eigenvalues $\lambda_i$ of $C$ satisfy, for $k\ge1$,
+\[\sum|\lambda_i|^{2k}\le\tr\big((C^{\mathsf T}C)^k\big)=\frac{\tr(B^{2k})}{(D-1)^{2k}}\le\frac{2m(2k-1)!!(4D)^k}{(D-1)^{2k}},\]
+because $\Pi^2$ is the identity on matched vertices, and closed walks of length $2k$ in a cube use every coordinate an even number of times. With $k=1,2,3$ and Cauchy--Schwarz, $T_r=O(D^{-3/2})$ for $r=3,4,5$ and $T_r=O(D^{-3})$ for all $r\ge6$.
+
+\paragraph{Squares.} $\tr((\Pi B)^2)$ is four times the number of $4$-cycles of $G$ with two opposite edges in $M$ and the others outside. We claim $T_2=O(D^{-9/8})$ whenever $0<w\le D^3$. Two given disjoint edges are both matched with probability at most $z^2$ (delete their endpoints), and $G$ has $O(mD^2)$ $4$-cycles, so $T_2=O(w^2/D^2)$. This suffices for $w\le D^{1/4}$. For larger $w$ we use entropy, extending Radhakrishnan's proof \cite{R} of Br\`egman's theorem.
+
+Let $M$ have law $\Prob_z$ and let $U$ be its set of unmatched vertices. Given $U$, the matching is uniform on the perfect matchings of $G-U$. Reveal the partners of the matched vertices $i$ on the left side in a uniformly random order. Let $r_i$ be the degree of $i$ into the matched right vertices, $K_i$ the number of those neighbours still available when $i$ is reached, and $D_i\ge0$ the relative entropy of the conditional law of its partner with respect to the uniform law on the $K_i$ available ones. Given the whole matching, $K_i$ is uniform on $\{1,\dots,r_i\}$. Hence the entropy of $M$ is
+\[
+ h(M)=h(U)+\E\sum_i\Big(\frac{\log r_i!}{r_i}-D_i\Big),\qquad \log Z_G=h(M)+\E|M|\log z .
+\]
+Here $\log(r!)/r$ increases in $r$ and $\log(D!)/D=\log D-1+O(\log D/D)$. Also $h(U)\le2m\,\mathsf h(\rho)$ with $\mathsf h$ the binary entropy, and $\log Z_G\ge\log(\pmt(G)z^m)\ge m(\log w-1)$. Therefore
+\[
+ \frac1m\E\sum_iD_i+\rho\le O\Big(\frac{\log D}D\Big)+2\mathsf h(\rho)+\rho(2-\log w)\le O\Big(\frac{\log D}D\Big)+2\log\Big(1+\frac e{\sqrt w}\Big).
+\]
+When $i$ is reached and $j$ is an available neighbour, let $f(j)$ be $1/D$ times the number of earlier pairs $(i',j')$ with $i'\sim j$ and $j'\sim i$. Clearly $0\le f\le1$. Moreover $\sum_jf(j)\le1$, since each of at most $D$ earlier partners $j'\sim i$ determines $i'$, and $i,i'$ have at most one common neighbour besides $j'$. By the Gibbs variational inequality, the conditional expectation of $f$ at the partner of $i$ is at most
+\begin{equation}\label{gibbs}
+ D_i+\log\Big(\frac1{K_i}\sum_je^{f(j)}\Big)\le D_i+\frac{e-1}{K_i}.
+\end{equation}
+If $r_i\ge D/2$ then $\E(1/K_i)=O(\log D/D)$. At most twice as many matched left vertices as there are unmatched right vertices have $r_i<D/2$, by counting edges into the unmatched ones, and for them we use $f\le1$. The number of $4$-cycles in question is $D$ times the sum of $f$ at the partners. Altogether
+$T_2=O\big(D^{-1}(w^{-1/2}+D^{-1}\log D)\big)$, which is $O(D^{-9/8})$ for $w\ge D^{1/4}$.
+
+\paragraph{Integration.} Choose $z_0$ so that $x=x_0=D^{-5/4}$. Then $w_0=Dz_0\sim D^{5/2}$. As $s\le w$, and $1/x=O(1+\sqrt w)$, \eqref{rho} gives
+\[
+ \int_0^{z_0}(y-\rho)\frac{\mathrm dz}z=O(D^{-9/8}\log D)+O(D^{-3}\sqrt{w_0})=O(D^{-11/10}).
+\]
+(For $w\le1$ the factors $s^r\le w^2$ make the integral converge.) From $z=(1-x)/((D-1)x^2)$ we get $\mathrm dz/z=-\frac{2-x}{x(1-x)}\mathrm dx$ and $x-y=x(1-x)/(D-x)$. So
+\begin{align*}
+ &\int_0^{z_0}(1-y)\frac{\mathrm dz}z-\log z_0\\&\qquad=\int_{x_0}^1\Big(\frac{2-x}x+\frac{2-x}{D-x}\Big)\mathrm dx+\log(D-1)+2\log x_0-\log(1-x_0)\\
+ &\qquad=\log(D-1)-1+\frac3{2D}+O(x_0+D^{-2})=\log D-1+\frac1{2D}+O(D^{-11/10}).
+\end{align*}
+With \eqref{int} this proves Proposition~\ref{pm}. It gives the first statement of Corollary~\ref{cor}. \qed
+
+\section{Two-factors and directed covers}\label{s:covers}
+In this section the dimension is $q$, which will be $d-1$ or $d$, and $N=2^q$.
+
+A \emph{directed cover} of a subgraph $G$ of a cube is a permutation of $V(G)$ mapping each vertex to a neighbour, without $2$-cycles. Sorting its arcs by the parity of the tail gives a bijection with ordered pairs $(M_0,M_1)$ of disjoint perfect matchings. Forgetting directions maps a cover onto a $2$-factor, and a $2$-factor with $c$ cycles comes from exactly $2^c$ covers. Write
+\[
+ V_q=(q/e)^N .
+\]
+By Proposition~\ref{pm} in degrees $q$ and $q-1$, uniformly in the first matching, the number of directed covers of $Q_q$ is $V_q\exp(O(N/q^{11/10}))$. Indeed the terms $\frac1{2q}$ and $\frac1{2(q-1)}$ cancel $\log(q-1)-\log q$ to first order. By Schrijver's bound it is at least $V_q\exp(-O(N/q^2))$. The upper bounds in Theorem~\ref{main} and Corollary~\ref{cor} follow.
+
+We need the same upper bound for remainders.
+\begin{lemma}\label{rem}
+Let $W\subset V(Q_q)$, $|W|=v$, and let $G$ be a $D$-regular spanning subgraph of $Q_q$ with $D\in\{q,q-1\}$. Then
+$\pmt(G-W)\le\exp\big(\frac{N-v}2(\log D-1+\frac1{2D})+O(N/D^{11/10})\big)$. The number of directed covers of $Q_q-W$ is at most $(q/e)^{N-v}\exp(O(N/q^{11/10}))$.
+\end{lemma}
+\begin{proof}
+On $(V(Q_q)\setminus W)\times\{0,1\}^q$ keep a copy of $G-W$ in each layer, and join $(u,t)$ to $(u,t+e_i)$ whenever the edge of $G$ at $u$ in direction $i$ leads into $W$. The rule does not depend on $t$, so this is a $D$-regular subgraph of $Q_{2q}$, and $2q\le4D$. It has at least $\pmt(G-W)^{N}$ perfect matchings. Apply Proposition~\ref{pm} and take the $N$-th root. For covers, apply the same argument to the regular graph just built for $G=Q_q$ and then to the complement in it of a first perfect matching.
+\end{proof}
+
+\begin{lemma}\label{few}
+Fix $A>0$ and let $b=\lceil N/(q\log^Aq)\rceil$. For large $q$, all but at most $V_q\exp(-\frac12b\log q)$ directed covers of $Q_q$ have at most $3b$ cycles.
+\end{lemma}
+\begin{proof}
+Fewer than $b$ cycles are longer than $q\log^Aq$. We bound the covers with at least $b$ cycles of length at most $q/128$, and those with at least $b$ cycles of intermediate length.
+
+\emph{Short cycles.} Choose $b$ short cycles in such a cover. Record the set of their lexicographically least vertices and, in this order, the directed walks. A closed walk of even length $\ell$ from a given vertex pairs up equal steps, so there are at most $(\ell-1)!!\,q^{\ell/2}\le(\ell q)^{\ell/2}$ of them. By Lemma~\ref{rem} the rest of the cover has at most $(q/e)^{N-v}\exp(O(N/q^{11/10}))$ possibilities if $v$ vertices are used. So the number of covers divided by $V_q$ is at most
+\[
+ e^{O(N/q^{11/10})}\binom Nb\Big(\sum_{\ell}\Big(\frac{e^2\ell}q\Big)^{\ell/2}\Big)^b,\qquad \ell=4,6,\dots\le q/128 .
+\]
+Consecutive terms have ratio at most $e^3(\ell+2)/q<\frac14$, so the sum is $O(q^{-2})$. The logarithm is at most $O(N/q^{11/10})+b\,(\log q+A\log\log q-2\log q+O(1))\le-\frac23b\log q$ for large $q$.
+
+\emph{Intermediate cycles.} Let $q/128<\ell\le L=q\log^Aq$. The simple random walk on $Q_q$ returns at time $\ell$ with probability $2^{-q}\sum_j\binom qj(1-2j/q)^\ell\le2^{-\ell}+2e^{-q/8}\le e^{-c_0q}$ for a constant $c_0>0$, splitting at $|j-q/2|\le q/4$. So there are at most $q^\ell e^{-c_0q}$ closed walks from a vertex. Let $t=\lceil b/\log^{A+2}q\rceil$. From $b$ intermediate cycles we can choose $t$ whose union $W$ spans $o(tq^2)$ edges. Indeed a set of $\ell$ vertices of a cube spans at most $\frac12\ell\log_2\ell$ edges, which gives $O(tL\log q)$ within cycles. There are at most $bLq$ edges between the $b$ cycles, and a uniformly random choice retains each with probability at most $(t/b)^2$, on average $O(t^2Lq/b)=O(tq^2/\log^2q)$.
+
+Let $v=|W|$. For $u\notin W$ let $r_u$ be its number of neighbours outside $W$, so $\sum_u(q-r_u)=qv-2e(W)$. By Br\`egman's theorem \cite{B}, applied to each parity of tails, there are at most $\prod_u(r_u!)^{1/r_u}$ ways to complete the cover (zero if some $r_u=0$). For $1\le r\le q$,
+\[
+ \frac{\log r!}r\le\log q-1-\frac{q-r}q+O\Big(\frac{\log q}q\Big).
+\]
+For $r\ge q/8$ this is Stirling's formula and $\log(r/q)\le r/q-1$. For $r<q/8$ already $\log r<\log q-2$. Hence there are at most $(q/e)^{N-v}\exp(-v+2e(W)/q+O(N\log q/q))$ completions. The factor $e^{-v}$ cancels $e^{v}$ in $q^v(e/q)^v$. Recording the $t$ least vertices, lengths and walks, the number of covers divided by $V_q$ is at most
+\[
+ \binom Nt\big(Le^{-c_0q}\big)^t\exp\big(o(tq)+O(N\log q/q)\big)=\exp(-(c_0-o(1))tq),
+\]
+since $tq$ has order $N/\log^{2A+2}q$, and $\log\binom Nt=O(t\log q)$. This is far smaller than $\exp(-b\log q)$.
+\end{proof}
+The proof also works with $q^{1/10}$ in place of $\log^Aq$, if one takes $t=\lceil b/(q^{1/10}\log^2q)\rceil$. Then $tq$ has at least the order $N/(q^{1/5}\log^2q)$, which exceeds $N(\log q)/q$ and $b\log q$ by factors that tend to infinity. So most directed covers of $Q_d$ have $O(2^d/d^{11/10})$ cycles. Hence $U(d)\ge V_d\exp(-O(2^d/d^{11/10}))$, which is the lower bound for $U(d)$ in Corollary~\ref{cor}.
+
+\begin{lemma}\label{presc}
+There is a constant $C_*$ such that any set of $j$ pairwise disjoint edges of $Q_q$ is contained in at most $V_q\exp(O(N/q^{11/10}))(C_*/q)^j$ different $2$-factors.
+\end{lemma}
+\begin{proof}
+Write a $2$-factor as the union of two disjoint perfect matchings $M_0,M_1$, and split the prescribed edges into $u$ in $M_0$ and $j-u$ in $M_1$, in at most $2^j$ ways. Count $M_0$ by Lemma~\ref{rem} with $G=Q_q$ after deleting the $2u$ endpoints, then $M_1$ by Lemma~\ref{rem} with $G=Q_q\setminus M_0$ after deleting $2(j-u)$ endpoints. Each prescribed edge saves $\log q-1+O(1/q)$.
+\end{proof}
+
+Call two disjoint edges of $Q_q$ \emph{opposite} if they are opposite edges of a $4$-cycle.
+\begin{lemma}\label{opp}
+At least three quarters of the directed covers of $Q_q$ have $O(N\log q)$ opposite pairs of edges.
+\end{lemma}
+\begin{proof}
+Let $(M_0,M_1)$ be a uniformly random cover. Br\`egman's theorem bounds the number of choices of $M_0$, and of $M_1$ given $M_0$, by $\exp(\frac N2(\log q-1+O(\log q/q)))$. The total is at least $\exp(N(\log q-1)-O(N/q^2))$. So the entropies of $M_0$, of $M_1$ given $M_0$, and by symmetry of $M_1$ and of $M_0$ given $M_1$, are all within $O(N\log q/q)$ of the largest possible. Reveal $M_0$ in random order as in Section~\ref{s:pm}, now with no unmatched vertices, so that $r_i=q$. The identity for the entropy gives $\E\sum_iD_i=O(N\log q/q)$, and \eqref{gibbs} shows that $M_0$ contains on average $q\cdot O(N\log q/q)$ opposite pairs. The same holds for $M_1$. For pairs with one edge from each, reveal $M_1$ given $M_0$ and let $f(j)$ be $1/q$ times the number of pairs $(i',j')$ of $M_0$ with $i'\ne i$, $i'\sim j$, $j'\sim i$. Again $0\le f\le1$ and $\sum_jf(j)\le1$, so \eqref{gibbs} applies. Use Markov's inequality.
+\end{proof}
+
+\section{Joining two layers}\label{s:join}
+From now on $p=d-1$, $n=2^p$, $K=n/p$.
+\begin{lemma}\label{family}
+For large $p$ there are a set $S\subset V(Q_p)$ with a Hamilton cycle $C_S$ in $Q_p[S]$, $|S|\le K/\log^2p$, a set $R$ of edges meeting $S$, and a family $\F$ of $2$-factors of $Q_p$ with $\log|\F|\ge n(\log p-1)-o(K)$, such that for every $F\in\F$: every cycle of $F$ meets $S$, the edges of $F$ meeting $S$ are exactly $R$, and $F$ has $O(n\log p)$ opposite pairs.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{few} with $A=5$, and Lemma~\ref{opp}. At least half of the covers have at most $3b$ cycles, $b=\lceil K/\log^5p\rceil$, and $O(n\log p)$ opposite pairs. They give at least $\frac12V_pe^{-O(n/p^2)}2^{-3b}$ different $2$-factors.
+
+For each of these choose one vertex in every cycle. Put $r=\lceil3\log_2p\rceil$, $j=\lceil\log_2(r+2)\rceil$ and write $Q_p=Q_{p-r-j}\times Q_r\times Q_j$. Take a Hamilton path of $Q_{p-r-j}\times\{0\}$. For the projection $(y,x)$ to the first two factors of each chosen vertex add a shortest path from $(y,x)$ to $(y,0)$ in $\{y\}\times Q_r$. The union is connected with maximum degree at most $r+2$ and $O(n/p^3+br)$ vertices. Let $T$ be a spanning tree of it and $S=V(T)\times V(Q_j)$. Let $C$ be a Hamilton cycle of $Q_j$. As $|C|\ge\Delta(T)$, the product $T\times C$ has a Hamilton cycle \cite{BP}: colour the edges of $T$ properly by edges of $C$, and for each edge $uv$ of $T$ with colour $xy$ replace the copies of $xy$ over $u$ and $v$ by $\{(u,x),(v,x)\}$ and $\{(u,y),(v,y)\}$. Each replacement joins two different cycles. Fix one such cycle $C_S$ for each $S$. We have $|S|=O(\log p\,(n/p^3+b\log p))=O(K/\log^3p)$.
+
+The number of sets of this size is $\exp(O(|S|\log p))$, and there are at most $p^{2|S|}$ possibilities for the edges at $S$. So some pair $(S,R)$ occurs for a proportion $e^{-o(K)}$ of the $2$-factors.
+\end{proof}
+Fix $S,R,\F$. Let $S'$ be the set of vertices outside $S$ incident with an edge of $R$. Then $|S'|\le2|S|$. A vertex $x$ of $Q_p$ has copies $x_0,x_1$ in $Q_d=Q_p\times\{0,1\}$. The edge $x_0x_1$ is called a \emph{rung}. Other edges are \emph{horizontal}.
+
+\begin{lemma}\label{join}
+For $F_0,F_1\in\F$ there is a Hamilton cycle $J(F_0,F_1)$ of $Q_d$ whose horizontal edges in layer $i$ with no end in $S$ are exactly those of $F_i$, and all of whose rungs are at vertices of $S\cup S'$.
+\end{lemma}
+\begin{proof}
+Remove $S$ from $F_0$ and $F_1$. As all cycles met $S$, only paths remain, some of them single vertices. The numbers of edges of $R$ at a vertex $x\notin S$ are the same in both layers. So $x$ is an end of a nontrivial path in both layers if it has one edge in $R$, a single vertex in both if it has two, and an inner vertex in both if none. Add the rungs at all vertices of the first kind. This produces disjoint cycles through both layers. Each contains the rungs of at least two vertices, the ends of one path. Call these cycles, and the pairs $\{x_0,x_1\}$ of single vertices, the \emph{units}.
+
+If $C_S=s_1s_2\cdots s_{2k}$, take $s_is_{i+1}$ in layer $i\bmod2$ together with all rungs on $S$. This is a cycle on $S\times\{0,1\}$.
+
+Each unit has at least two edges of $R$ at the vertices of its rungs or at its single vertex, different units have different edges, and each $s\in S$ is in at most two edges of $R$. Any $k$ units therefore have edges to at least $k$ vertices of $S$. By Hall's theorem we can choose for each unit an edge $xs\in R$ with all the $s$ distinct. For a cycle unit remove the rungs at $x$ and $s$ and insert $x_0s_0$, $x_1s_1$. For a single vertex replace the rung at $s$ by the path $s_0x_0x_1s_1$. Every step merges one unit into the cycle containing $S\times\{0,1\}$, and later steps use other rungs. The result is a Hamilton cycle with the stated properties.
+\end{proof}
+In particular $J(F_0,F_1)$ and $(S,R)$ determine $F_0$ and $F_1$. Hence $H(d)\ge|\F|^2$, and $H(d)^{1/2^d}\ge(d-1)/e-o(1)$.
+
+\section{Switching}\label{s:switch}
+Let $F_0,F_1\in\F$ and let $M$ be a matching contained in $F_0\cap F_1$ with no vertex in $S\cup S'$. In $J(F_0,F_1)$ replace for each $xy\in M$ the edges $x_0y_0,x_1y_1$ by the rungs at $x$ and $y$. The replacements are disjoint and give a $2$-factor $J(F_0,F_1,M)$ of $Q_d$, which need not be connected.
+
+Fix $c>0$ and $k=\lfloor cK\rfloor$. Let $\pmt[M]$ be the number of perfect matchings of the subgraph of $Q_p$ induced by the $2k$ vertices of $M$.
+\begin{lemma}\label{switch}
+Suppose that for a constant $P$ every $F\in\F$ contains at least $\frac{n^k}{k!}e^{-o(K)}$ matchings $M$ of size $k$ that avoid $S\cup S'$ and have $\pmt[M]\le e^{Pk}$. Then
+\[
+ \log H(d)\ge2^d(\log d-1)-\Big(2-c\big(1+\log\tfrac2c-P\big)\Big)K-o(K).
+\]
+\end{lemma}
+\begin{proof}
+\emph{Counting outputs.} Let $\mathcal M$ be the set of $k$-matchings of $Q_p$ with $\pmt[M]\le e^{Pk}$ and $\alpha_M$ the number of $F\in\F$ containing $M\in\mathcal M$ with $M$ avoiding $S\cup S'$. The rungs of $G=J(F_0,F_1,M)$ outside $S\cup S'$ are exactly those at the vertices of $M$. So $G$ determines the vertex set of $M$, leaving at most $\pmt[M]$ candidates for $M$, and $G$ with $M$ determines $J(F_0,F_1)$ outside $S$ and thus $F_0,F_1$. By Cauchy--Schwarz the number of different outputs $G$ is at least
+\[
+ \sum_{M\in\mathcal M}\frac{\alpha_M^2}{\pmt[M]}\ge\frac{\big(\sum_M\alpha_M\big)^2}{\sum_M\pmt[M]}\ge\frac{\big(|\F|\,\frac{n^k}{k!}e^{-o(K)}\big)^2}{\frac{(np/2)^k}{k!}\,e^{Pk}} ,
+\]
+as $Q_p$ has $np/2$ edges. Since $n^2/(np/2)=2K$ and $\log k!=k\log(cK)-k+o(K)$, the logarithm is at least $2n(\log p-1)+k(1+\log\frac2c-P)-o(K)$. Finally $2n\log(d/p)=2K+o(K)$. So there are at least $\exp(2^d(\log d-1)-O(K))$ outputs, with the constant as stated.
+
+\emph{Exceptional outputs.} We discard two kinds of outputs, each fewer than $V_de^{-C_1K}$ for any fixed $C_1$ if $d$ is large. First, by Lemma~\ref{few} with $q=d$ and $A=\frac12$, the $2$-factors with more than $\kappa=O(K/\sqrt{\log d})$ cycles. Second, call an edge $xy$ of $Q_p$ \emph{shared} by $G$ if $x_0y_0,x_1y_1\in G$. The shared edges form a graph of maximum degree at most $2$ in a bipartite graph. If there are at least $2a$ of them, $a=\lceil C_2K\rceil$, they include a matching of size $a$, which prescribes $2a$ disjoint edges of $G$. By Lemma~\ref{presc} at most
+\[
+ V_de^{o(K)}\binom{np/2}a\Big(\frac{C_*}d\Big)^{2a}\le V_de^{o(K)}\Big(\frac{e\,np\,C_*^2}{2C_2K\,d^2}\Big)^a\le V_de^{o(K)}\Big(\frac{eC_*^2}{2C_2}\Big)^{a}
+\]
+$2$-factors have so many. Take $C_2$ large.
+
+\emph{Restoring connectivity.} For each remaining output $G$ fix one representation $G=J(F_0,F_1,M)$. Join two cycles of $G$ by a link for each $xy\in M$ such that one contains the rung at $x$ and the other the rung at $y$. The graph of links is connected. Otherwise the vertices of $Q_d$ split into two nonempty parts, each a union of cycles of $G$, with no link between them, and every edge of $J(F_0,F_1)$, being an edge of $G$ or one of $x_iy_i$ with $xy\in M$, stays within a part, although $J(F_0,F_1)$ is connected. Choose a spanning tree of links and undo the switches at its edges one after another. Each time two rungs in different cycles are replaced by $x_0y_0,x_1y_1$, which merges the two cycles. The switches are disjoint, so the other rungs remain. The result is a Hamilton cycle $G'$ of $Q_d$.
+
+Given $G'$, the output $G$ is determined by the set of switches undone. This is a set of fewer than $\kappa=o(K)$ shared edges of $G'$, and $G'$ has at most $2a+\kappa=O(K)$ shared edges. So each $G'$ arises from at most $e^{o(K)}$ outputs $G$.
+\end{proof}
+If $c\le\frac12$, the results of the next section show that one may take any $P>0$. With $c=\frac12$ this gives $H(d)^{1/2^d}\ge(d-0.404)/e$. To do better we must admit densities at which the vertices of $M$ have exponentially many matchings.
+
+\section{How many ways to undo a switch}\label{s:undo}
+Every edge $f$ of $Q_p$ has an even end $l_f$ and an odd end $r_f$. On any set $\Phi$ of edges define a digraph $\Gamma(\Phi)$ with vertex set $\Phi$ and an arc $f\to g$ when $f\ne g$ and $l_f\sim r_g$ in $Q_p$. If $M$ is a matching, a perfect matching on its vertices is the same as a permutation $\sigma$ of $M$ such that for all $f$ either $\sigma(f)=f$ or $f\to\sigma(f)$. So $\pmt[M]$ counts sets of disjoint directed cycles in $\Gamma(M)$.
+
+For $\lambda>0$ let $\T_\lambda$ be the random rooted oriented tree in which the root has independent Poisson($\lambda$) numbers of out-neighbours and in-neighbours, and every other vertex has, in addition to its parent, independent Poisson($\lambda$) numbers of each.
+
+\subsection{Typical matchings look like a Poisson tree}
+\begin{lemma}\label{local}
+Let $F\in\F$, $k=\lfloor cK\rfloor$, and choose $f_1,\dots,f_k\in F$ successively, each uniform among the edges of $F$ that avoid $S\cup S'$ and all previous choices. Put $M=\{f_1,\dots,f_k\}$. Each $k$-matching arises with probability at most $\frac{k!}{n^k}e^{o(K)}$. For every $h$, as $p\to\infty$, the distribution of the $h$-ball of a uniform vertex of $\Gamma(M)$ converges in probability to that of $\T_{2c}$, uniformly in $F$. The average squared size of these balls is bounded in probability.
+\end{lemma}
+\begin{proof}
+There are at least $n-O(|S|+k)=n(1-o(1))$ choices at each step, more precisely $n(1-O(1/p))$, which gives the first claim. Give the edges of $F$ independent uniform priorities in $[0,1]$. We may choose $M$ greedily in order of priority. Let $\Phi$ be the set of edges with priority at most $\varrho=(c+p^{-1/4})/p$. Then $|\Phi|=cK+Kp^{-1/4}+O(K^{2/3})$ with probability $1-o(1)$. In expectation only $O(K/p)$ edges of $\Phi$ meet $S\cup S'$ or another edge of $\Phi$. So with probability $1-o(1)$ we have $M\subset\Phi$ and $|\Phi\setminus M|=o(K)$.
+
+In $\Gamma(F)$ every vertex has $2p-1$ out-neighbours and $2p-1$ in-neighbours, because every vertex of $Q_p$ is in two edges of $F$. Let $\tau$ be an oriented tree with $v$ vertices. There are $n(2p+O_v(1))^{v-1}$ injective arc-preserving maps $\tau\to\Gamma(F)$, so the expected number with image in $\Phi$ is
+\[n\varrho\,(2p\varrho)^{v-1}(1+o(1))=(1+o(1))\,cK(2c)^{v-1}.\]
+Its variance is $O_v(K)$, because two maps whose images meet span a connected set of $u\le2v-1$ vertices, there are $O(np^{u-1})$ such pairs, and each lies in $\Phi$ with probability $\varrho^u$. By Chebyshev's inequality the number of maps is $(1+o(1))cK(2c)^{v-1}$ with probability $1-o(1)$. By the same count, for any $h$ the sum over $f\in\Phi$ of the squared number of paths of length at most $h$ from $f$ is $O_h(K)$ in expectation. So any $o(K)$ vertices of $\Phi$ are within distance $h$ of only $o(K)$ vertices in total, and the maps sending a fixed vertex of $\tau$ to them number $o(K)$, by the Cauchy--Schwarz inequality.
+
+\emph{Short cycles.} Let $A$ be the adjacency matrix of $\Gamma(F)$ and $H=A+A^{\mathsf T}$, with row sums $4p-2$. We claim
+\begin{equation}\label{trace}
+ \tr|H|^s=O_s(np^{s-2})\ (s\ge4),\qquad\tr|H|^3=O(np^{3/2}).
+\end{equation}
+The entry $(AA^{\mathsf T})_{fg}$ counts $h$ with $r_h$ adjacent to $l_f$ and $l_g$. It is at most $4$ if $l_f\ne l_g$ and at most $2p$ otherwise, which happens for two $g$ per $f$. Its row sums are at most $4p^2$. So $\tr(AA^{\mathsf T})^2=O(np^2)$, likewise $\tr(A^{\mathsf T}A)^2=O(np^2)$, and $\|A^2\|_{\mathrm{HS}}^2=\tr(A^{\mathsf T}A\,AA^{\mathsf T})=O(np^2)$ by Cauchy--Schwarz. Expanding $H^2$ gives $\tr H^4=\|H^2\|_{\mathrm{HS}}^2=O(np^2)$. The remaining bounds follow from $\|H\|\le4p$ and from $\tr|H|^3\le(\tr H^2\,\tr H^4)^{1/2}$.
+
+An undirected cycle of length $s\ge3$ in $\Gamma(\Phi)$ together with a path of length $h$ from it to a vertex occurs in expectation at most $\varrho^{s+h}(4p)^h\tr|H|^s=o(K)$ times. For pairs $f\to g\to f$ we use the definition of $\F$: two disjoint such edges are opposite, two meeting ones number $O(n)$, so there are $O(n\log p)$ pairs, contributing $O(\varrho^{2+h}(4p)^hn\log p)=o(K)$. So all but $o(K)$ vertices of $\Phi$ have a tree as their $h$-ball.
+
+\emph{Conclusion.} For a rooted tree $T$ and a finite rooted tree $t$ of height at most $h$, the indicator that the $h$-ball of $T$ is isomorphic to $t$ equals $\sum(-1)^{|t''\setminus t'|}$ over the pairs $t'\subset t''$ of subtrees of the $h$-ball of $T$ containing the root such that $t'\cong t$ and every vertex of $t''\setminus t'$ is a neighbour of $t'$. By the Bonferroni inequalities the partial sums over $|t''\setminus t'|\le j$ are alternately upper and lower bounds. Each is a finite combination of numbers of root-preserving injective maps of trees. By the above, the averages of these numbers over $\Phi$ (or $M$, which differs in $o(K)$ vertices) converge in probability to $(2c)^{v-1}$, exceptional vertices contributing $o(1)$. For $\T_{2c}$ the expected number is also $(2c)^{v-1}$, by the factorial moments of the Poisson law. The expected number of pairs with $|t''\setminus t'|=j$ in $\T_{2c}$ is at most $C_t(4c|t|)^j/j!$, which tends to $0$ as $j\to\infty$. So the frequencies converge as claimed.
+\end{proof}
+
+By the first claim of the lemma, any property that $M$ has with probability $1-o(1)$, uniformly in $F$, holds for at least $\frac{n^k}{k!}e^{-o(K)}$ matchings in every $F\in\F$, as Lemma~\ref{switch} requires. If $2c\le1$, almost all vertices of $\T_{2c}$ lie on no long directed path, all but $o(K)$ of the vertices of $\Gamma(M)$ are on no directed cycle, and the others contribute at most $\prod_f(1+\deg f)=e^{o(K)}$ choices, by the bound on average squared ball sizes and Jensen's inequality. This justifies the remark after Lemma~\ref{switch}. Let now $\lambda=2c>1$.
+
+\subsection{The core}
+Fix $h$ and let $M_h\subset M$ be the set of vertices of $\Gamma(M)$ from which there is a directed walk of length $h$ and to which there is one, repetitions being allowed. Every directed cycle lies in $M_h$, so $\pmt[M]=\pmt[M_h]$ exactly.
+
+Let $\mu>0$ and $s$ be given by $s=1-e^{-\mu}$, $\mu=\lambda s$. A vertex of $\T_\lambda$ has an infinite directed path leading away through its out-children with probability $s$, the largest root of $s=1-e^{-\lambda s}$, and independently for in-children. Letting $p\to\infty$ and then $h\to\infty$, we find $|M_h|/k\to s^2$, and the local limit of $\Gamma(M_h)$ is $\T_\lambda$ conditioned on its root having infinite paths in both directions, restricted to the vertices with the same property. Its root has independent numbers of out- and in-neighbours $\xi,\eta$, each with the law of a Poisson($\mu$) variable conditioned to be positive. Note
+\[
+ \E\xi=\mu/(1-e^{-\mu})=\lambda .
+\]
+Consider an out-child $g$ of the root. The root supplies the infinite path into $g$. So the further in-neighbours of $g$ are Poisson($\mu$) in number, without conditioning, and its out-neighbours have the law of $\xi$, independently. The same holds, with directions exchanged, for in-children and recursively.
+
+\emph{Random digraph with given degrees.} Take $r$ vertices with out- and in-degrees $a_i,b_i\ge1$, $\sum a_i=\sum b_i=L$, such that the empirical law of $(a_i,b_i)$ converges to that of $(\xi,\eta)$, $L/r\to\lambda$ and $\max(a_i,b_i)\le\log r$. For example use every pair $(i,j)$ with $i,j\le\log r$ for $\lfloor r\,\Prob(\xi=i)\Prob(\eta=j)\rfloor$ vertices and $(1,1)$ for the others. Pair the $L$ out-stubs with the $L$ in-stubs by a uniform bijection. The local limit of this configuration model $\Gamma^*_r$ is as follows \cite{BLS}. The root has degrees $(\xi,\eta)$. A vertex reached by an arc has in-degree with the size-biased law, that is, $1$ plus a Poisson($\mu$) variable, and an independent out-degree with the law of $\xi$. Hence it is the same tree as above.
+
+\subsection{Comparison at positive temperature}
+For a digraph $\Gamma$ on $r$ vertices, loops and multiple arcs allowed, let $\hat\Gamma$ be the bipartite graph with two vertices $l_i,r_i$ for each $i$, an edge $l_ir_i$ for each $i$ and an edge $l_ir_j$ for each arc $i\to j$. So $\pmt[M_h]=\pmt(\hat\Gamma(M_h))$. For $0<\delta<1$ let
+\[
+ W_\delta(\Gamma)=\sum_J\delta^{\,r-|J|}\ge\pmt(\hat\Gamma),\qquad J\text{ over the matchings of }\hat\Gamma .
+\]
+\begin{lemma}\label{transfer}
+For fixed $\delta$, $\frac1{|M_h|}\log W_\delta(\Gamma(M_h))$ and $\frac1r\log W_\delta(\Gamma^*_r)$ have the same constant limit in probability, as first $p\to\infty$, then $h\to\infty$, and as $r\to\infty$.
+\end{lemma}
+\begin{proof}
+This is an instance of the continuity of the monomer--dimer free energy under local convergence \cite{HL,BLS}. Here is a direct argument. We have $W_\delta=\delta^rZ_{\hat\Gamma}(1/\delta)$ with $Z$ as in Section~\ref{s:pm}. Deleting an edge lowers $\log Z(t)$ by at most $\log(1+t)$. For both models the average of the degrees exceeding $a$ tends to zero as $a\to\infty$, uniformly in probability, by the bounded average squares in Lemma~\ref{local} and by $L/r\to\lambda=\E\xi$. So we may delete all edges at vertices of degree more than $a$, at a cost of $o_a(1)$ per vertex. In a graph of maximum degree at most $a$ the probability $q_v(G)$ that $v$ is unmatched satisfies $q_v(G)=(1+t\sum_{u\sim v}q_u(G-v))^{-1}$. As a function of the $\log q_u$, the logarithm of the right side has absolute partial derivatives with sum at most $ta/(1+ta)<1$, and all $q_u$ lie in $[1/(1+ta),1]$. So $q_v$ is determined by the ball of radius $R$ around $v$ up to an error that tends to $0$ uniformly as $R\to\infty$. Finally $\log Z(t)=\frac12\int_0^t\sum_v(1-q_v(t'))\,\mathrm dt'/t'$ with $(1-q_v(t'))/t'\le a$.
+\end{proof}
+
+\subsection{The first moment in the model with given degrees}
+A matching $J$ of $\hat\Gamma^*_r$ consists of $j$ arcs, chosen by $j$ out-stubs, at most one at each vertex, and $j$ in-stubs, at most one at each vertex, that are paired with each other, and of some of the edges $l_ir_i$ at vertices where neither stub was chosen. Given the $j$ out-stubs and $j$ in-stubs, they are paired with each other with probability
+\[
+ \binom Lj^{-1}=(L+1)\int_0^1y^j(1-y)^{L-j}\,\mathrm dy .
+\]
+Give weight $\sqrt{y/(1-y)}$ to every chosen stub and weight $\sqrt\delta$ to every unmatched vertex. A vertex $i$ with neither stub chosen contributes $1+\delta$, with one stub $\sqrt\delta\,(a_i+b_i)\sqrt{y/(1-y)}$, with both $a_ib_iy/(1-y)$. Dropping the condition that the numbers of chosen out- and in-stubs agree, we get
+\[
+ \E W_\delta(\Gamma^*_r)\le(L+1)\int_0^1(1-y)^{L-r}\prod_{i=1}^r\Big((1+\delta)(1-y)+\sqrt{\delta y(1-y)}\,(a_i+b_i)+a_ib_iy\Big)\mathrm dy .
+\]
+For $\delta=0$ each factor is at least $1$ because $a_ib_i\ge1$. So replacing $\delta$ by $0$ changes the logarithm of the product by at most $\sum_i(\delta+\sqrt\delta(a_i+b_i))=O(\sqrt\delta\,r)$. Let
+\[
+ \Psi(y)=(\lambda-1)\log(1-y)+\E\log\big(1+y(\xi\eta-1)\big),\qquad 0\le y<1 .
+\]
+The averages of $\log(1+y(a_ib_i-1))\le\log a_i+\log b_i$ converge uniformly in $y$, and since $L/r\to\lambda>1$ values of $y$ near $1$ are irrelevant to the maximum. By Markov's inequality, with probability $1-o(1)$,
+\[
+ \tfrac1r\log W_\delta(\Gamma^*_r)\le\max_{0\le y<1}\Psi(y)+O(\sqrt\delta)+o(1).
+\]
+With Lemma~\ref{transfer} and $|M_h|/k\to s^2$, choosing $\delta$ small, then $h$ and then $p$ large, we obtain:
+\begin{proposition}\label{mult}
+Let $c>\frac12$, $\lambda=2c$, and $s,\mu,\xi,\eta,\Psi$ as above. For every $\varepsilon>0$, with probability $1-o(1)$ the random matching $M$ of Lemma~\ref{local} has $\pmt[M]\le e^{(P+\varepsilon)k}$, where $P=s^2\max_{0\le y<1}\Psi(y)$.
+\end{proposition}
+
+\section{The constant}\label{s:constant}
+By Lemma~\ref{switch} and Proposition~\ref{mult}, for every $\varepsilon>0$ and large $d$,
+\[
+ \frac{\log H(d)}{2^d}\ge\log d-1-\frac{\beta+\varepsilon}d,\qquad \beta=1-\frac\lambda4\Big(1+\log\frac4\lambda-P\Big).
+\]
+Take $\mu=\frac95$, so $s=1-e^{-9/5}$ and $\lambda=\mu/s=2.15646\ldots$. Since $\Psi''\le-(\lambda-1)$, for any $y_0$
+\[
+ \max\Psi\le\Psi(y_0)+\frac{\Psi'(y_0)^2}{2(\lambda-1)} .
+\]
+With $y_0=0.244433$ the program \lean{constant.py} proves, in rational arithmetic with explicit bounds for the series,
+\[
+ P<0.153388243,\qquad\beta<0.210499377<0.2105 .
+\]
+Therefore $H(d)^{1/2^d}\ge\frac de\exp(-(\beta+\varepsilon)/d)\ge(d-0.2105)/e$ for large $d$ if $\varepsilon$ is small. This proves Theorem~\ref{main}. For Corollary~\ref{cor} recall $\log U(d)\le2^d(\log d-1)+o(2^d/d)$. \qed
+
+\paragraph{Limits of the method.} The choice $\mu=\frac95$ is close to optimal here. A non-rigorous evaluation of the limit in Lemma~\ref{transfer} by population dynamics suggests that the exact typical value of $\frac1k\log\pmt[M]$ would improve $0.2105$ only to about $0.208$. Closing the gap needs a new idea, for instance switches that do not require the new rungs to be perfectly matched by shared edges.
+
+
+\section{Unvisited neighbours}\label{s:ranks}
+This is the first section of Part II. It uses the notation of Section~\ref{s:anygraph}.
+\subsection{Proof of Theorem~\ref{rank}}
+For fixed $y$ define
+\[
+ b_0=1,\qquad w_j=a_{yj}/b_j,\qquad b_{j+1}=b_j(1+w_j+w_j^2)\qquad(0\le j<d_y),
+\]
+and write $b_{yj},w_{yj}$ when $y$ varies. Since $0\le w_j\le1$, we have $e^{w_j}\le1+w_j+w_j^2$, so
+\begin{equation}\label{b}
+ b_{yj}\,e^{w_{yj}}\le b_{y,j+1}.
+\end{equation}
+Also $b_j\le1+2j$, and by \eqref{b} $\sum_{j<d}w_j\le\log b_d\le\log(1+2d)$. Hence
+\begin{equation}\label{B}
+ b_{d}=1+\sum_{j<d}(a_{yj}+a_{yj}w_j)\le\sum_{j<d}a_{yj}+1+\log(1+2d),\qquad d=d_y .
+\end{equation}
+
+Let $U$ be a set of vertices and $x\notin U$. Think of $U$ as the unvisited vertices when the path is at $x$. For $y\in U$ let $k_U(y)$ be the number of neighbours of $y$ in $U$. Let $S(x,U)$ be the sum, over all paths that start at $x$ and then visit every vertex of $U$ once, of $\prod_{y\in U}a_{y,r_y}$, where $r_y$ is the number of neighbours of $y$ after $y$. We claim that
+\begin{equation}\label{claim}
+ S(x,U)\le\prod_{y\in U}\frac1e\,b_{y,\,k_U(y)+[x\sim y]},
+\end{equation}
+where $[x\sim y]$ is $1$ if $x$ and $y$ are adjacent and $0$ otherwise. For $x=o$ and $U=V\setminus\{o\}$ the index is $d_y$, and \eqref{B} gives Theorem~\ref{rank}.
+
+We use induction on $|U|$. Both sides are $1$ if $U$ is empty. Otherwise the path moves to a neighbour $y\in U$ of $x$. The rank of $y$ will be $k_U(y)$, and
+\[
+ S(x,U)=\sum_{y\in U,\,y\sim x}a_{y,k_U(y)}\,S(y,U\setminus\{y\}).
+\]
+For $z\in U\setminus\{y\}$ we have $k_{U\setminus\{y\}}(z)+[y\sim z]=k_U(z)$. Therefore, by induction and with $a=wb$,
+\[
+ S(x,U)\le\sum_{y\in U,\,y\sim x}a_{y,k_U(y)}\prod_{z\in U\setminus\{y\}}\frac{b_{z,k_U(z)}}e
+ =e\Big(\sum_{y\in U,\,y\sim x}w_{y,k_U(y)}\Big)\prod_{z\in U}\frac{b_{z,k_U(z)}}e .
+\]
+As $e\,s\le e^{s}$ for all real $s$, the right side is at most
+\[
+ \prod_{y\in U,\,y\sim x}e^{w_{y,k_U(y)}}\prod_{z\in U}\frac{b_{z,k_U(z)}}e .
+\]
+By \eqref{b} this is at most the right side of \eqref{claim}.\qed
+
+\subsection{Proof of Theorem~\ref{loss}}
+Put $X=\frac1N\sum_{y\ne o}\big(1+\log\frac{r_y\vee1}{d_y}\big)$. Since $r_o=d_o$,
+\[
+ L-(m-1)=X+\frac1N .
+\]
+Let $0\le\lambda\le1$ and take $a_{yj}=((j\vee1)/d_y)^\lambda$. By Bernoulli's inequality $(1+\lambda)j^\lambda\le(j+1)^{1+\lambda}-j^{1+\lambda}$ for $j\ge1$, so $\sum_{j<d}a_{yj}\le\frac d{1+\lambda}+1$ with $d=d_y$. Hence the factor of $y$ in Theorem~\ref{rank} is at most
+\[
+ \frac de\cdot\frac1{1+\lambda}\Big(1+\frac{2(2+\log(1+2d))}{d}\Big)\le\exp\Big(\log d-1-\log(1+\lambda)+\frac{2(2+\log(1+2d))}{d}\Big).
+\]
+Divide the inequality of Theorem~\ref{rank} by $|\mathcal T|=e^{Nh}$, multiply it by $e^{\lambda(N-1)}$ and use $0\le\lambda-\log(1+\lambda)\le\lambda^2/2$. This gives
+\begin{equation}\label{mgf}
+ \E\,e^{\lambda NX}\le e^{N(\delta+\lambda^2/2)},\qquad\delta=\epsilon+2R .
+\end{equation}
+By Jensen's inequality, $e^{\lambda N\E X_+}\le\E e^{\lambda NX_+}\le1+\E e^{\lambda NX}\le2e^{N(\delta+\lambda^2/2)}$. With $\eta=\delta+(\log2)/N$ we get $\E X_+\le\eta/\lambda+\lambda/2$, which is $\sqrt{2\eta}$ for $\lambda=\sqrt{2\eta}$. If $\sqrt{2\eta}>1$ use $X\le1$ instead. So in all cases $\E X_+\le\sqrt{2\eta}$.
+
+Now let $Y=L-(m-1)$. Then $\E Y_+\le\sqrt{2\eta}+1/N$, and $\E Y\ge h-(m-1)$. The theorem follows from $\E|Y|=2\,\E Y_+-\E Y$.\qed
+
+\subsection{Proof of Theorem~\ref{ranks}}
+Let $0\le f_y(j)\le1$ for $y\ne o$, $0\le j<d_y$, let $\bar f_y$ be the mean of $f_y$ over $j$, and
+\[
+ X_f=\frac1N\sum_{y\ne o}\big(f_y(r_y)-\bar f_y\big).
+\]
+For $0\le\lambda\le1$ take $a_{yj}=e^{\lambda(f_y(j)-1)}$. The mean $\nu_y$ of $a_{yj}$ over $j$ is at least $e^{-1}$, and $\log\nu_y\le\lambda\bar f_y-\lambda+\lambda^2/2$, because the second derivative in $\lambda$ of the logarithm of $\frac1{d_y}\sum_je^{\lambda f_y(j)}$ is a variance of numbers in $[0,1]$. So the logarithm of the factor of $y$ in Theorem~\ref{rank} is at most
+\[
+ \log d_y-1+\log\nu_y+\frac{e(1+\log(1+2d_y))}{d_y},
+\]
+and as before $\E e^{\lambda NX_f}\le e^{N(\delta'+\lambda^2/2)}$ with $\delta'=\epsilon+3R$. The same holds for $1-f$, that is, for $-X_f$. Consider $k$ choices of $f$, and let $Z$ be the maximum of $|X_f|$ over them. Then $e^{\lambda N\E Z}\le2k\,e^{N(\delta'+\lambda^2/2)}$, and choosing $\lambda$ as before,
+\[
+ \E Z\le\sqrt{2(\delta'+\log(2k)/N)} .
+\]
+For the first statement use the functions $f_y(j)=[j\le td_y]$. As $t$ varies there are at most $1+\sum_{y\ne o}d_y\le N^2$ different choices. Their means $\bar f_y$ differ from $t$ by at most $1/d_y$, and the vertex $o$ contributes at most $1/N$. For the second statement use $f_y(j)=[j\in A]$ for all $2^d$ sets $A\subset\{0,\dots,d-1\}$. Dividing by $N-1$ instead of $N$ changes a mean of numbers in $[-1,1]$ by at most $1/N$.\qed
+
+
+\subsection{The cube and other graphs}
+\begin{proof}[Proof of Corollary~\ref{cube} and Theorem~\ref{visited}]
+In the corollary $|\mathcal T|=2H(d)$. By Theorem~\ref{main} $h\ge\log d-1-O(1/d)$. Hence $\epsilon$ and $m-1-h$ are $O(1/d)$, while $R=O((\log d)/d)$. The corollary follows from Theorems~\ref{loss} and~\ref{ranks}.
+
+The predictor in Theorem~\ref{visited}(a) has the loss $L$ on a tour, up to the closing step, whose loss is at most $\log d$. So its gain is $\log d-L+O((\log d)/N)$, and (a) is the first statement of the corollary. Part (b) follows from Lemma~\ref{code} below, because the losses of a predictor are the lengths of a code.
+\end{proof}
+\paragraph{Other graphs.} The condition $h=\log d-1+o(1)$ is known for $d$-regular graphs on $N$ vertices in several ranges. Cuckler and Kahn \cite{CK} proved it for $d\ge N/2$, and Krivelevich \cite{K} for pseudorandom graphs. Theorems~\ref{loss} and~\ref{ranks} then apply without change. On a complete graph every rank from $0$ to $N-1$ occurs exactly once.
+
+A single Hamilton cycle can behave differently. Let $x_t$ be the reflected Gray code, that is, $x_t=t\oplus\lfloor t/2\rfloor$ for $0\le t<2^d$. Bit $i$ of $t$ is the parity of the bits of $x_t$ in positions $i$ and higher. So flipping bit $i$ of $x_t$ flips the bits $0,\dots,i$ of $t$, and leads to a later time exactly if bit $i$ of $t$ is $0$. The rank of $x_t$ is thus the number of zeros in $t$, and the ranks follow a binomial distribution centred at $d/2$. The simple rule then saves only about $\log2$ instead of $1$.
+
+
+\section{Descriptions of tours}\label{s:codes}
+We write $\ld=\log d-1$. By Theorem~\ref{main} and $T_d=2H(d)$ there is a constant $C_0$ with
+\begin{equation}\label{count}
+ \ld-\frac{C_0}d\ \le\ \frac1N\log T_d\ \le\ \ld+o(1).
+\end{equation}
+A \emph{code} assigns to each tour $w$ a length $L(w)\in[0,\infty]$, measured in nats per vertex, with $\sum_we^{-NL(w)}\le1$.
+\begin{lemma}\label{code}
+For a code $L$ and $u>0$ we have $L\ge \ld-C_0/d-u$ with probability at least $1-e^{-Nu}$.
+\end{lemma}
+\begin{proof}
+At most $e^{N(\ld-C_0/d-u)}\le T_de^{-Nu}$ tours are shorter.
+\end{proof}
+All our codes arise as follows. A \emph{header} from a finite set is sent, with fixed probabilities. Then the steps of the tour are revealed in some order, each with a probability that depends only on what is known already, on the header, and on auxiliary random variables that are independent of the tour. The length is the sum of the logarithms of the inverse probabilities, divided by $N$. For fixed auxiliary variables the sum of the probabilities of all tours and headers is at most $1$, so we get a code if each tour uses any one header. The header is chosen without looking at the auxiliary variables. By convexity of the exponential function, the mean of the length over the auxiliary variables is a code, and so is a convex combination of codes. In this way we may choose the best header for each tour. For example, send the number of the best predictor and its initial state, and then the steps with the probabilities given by the predictor. This code has length $\log d-\gain+(\log \ell+b\log2)/N$. By Lemma~\ref{code} with $u=1/d$ and since $b\le N$, we get $\gain\le1+\log2+O(1/d)+(\log \ell)/N$ except with probability $e^{-N/d}$, which is used in Section~\ref{s:messages}.
+
+Throughout, $x^+$ is the successor of $x$ in the tour, and the \emph{row} of $x$ is the step from $x$ to $x^+$. Divide the times into intervals of length $h$ and call the corresponding sets of vertices \emph{pieces}. Let $B(x)$ be the piece of $x$. Sending the first vertices of all pieces costs $O(d/h)=O(1/d)$ per vertex, which we include in the header of every code. The \emph{first} and \emph{last} rows of a piece are those of its first and last vertex. Bars denote means over all vertices, and $\E_{x\sim y}$ is the mean over the $Nd$ ordered pairs of adjacent vertices.
+
+
+\section{Predictors with messages}\label{s:messages}
+Theorem~\ref{memory} follows from a statement for predictors that receive messages. Fix a power of two $h$ with $d^2\le h<2d^2$. Let $M\ge2$ be a power of two with $M\le N/h$ and divide the times $0,\dots,N-1$ into $M$ intervals of equal length. We call the sets of vertices visited in these intervals \emph{blocks}. A \emph{rule with $b$-bit messages} gives, for each interval and each $b$-bit message, a prediction of every step in the interval from the message, the time, the first vertex of the block and the steps made since then.
+\begin{theorem}\label{message}
+Let $\ell$ rules with $b$-bit messages be given, and let $\gain$ be the largest gain when, after seeing the tour, one rule is chosen for the tour and one message for each interval. For $0<u\le1$ and $d\ge d_0$
+\[
+ \gain\ \le\ C\Big(\frac{1+du}{\log M}+\frac{Mb+\log \ell}N\Big)\qquad\text{with probability at least }1-2e^{-Nu}.
+\]
+\end{theorem}
+
+
+\paragraph{Proof of Theorems~\ref{memory} and~\ref{tail} and Corollary~\ref{generator} from Theorem~\ref{message}.} A predictor with $b$ bits is a rule with $b$-bit messages. The message is the state at the beginning of the interval. Put $\Lambda=\log(N/(b+1))$ and $R=N/\max(h,b+1)$, and let $M$ be the largest power of two with $M\le\sqrt R$. If $R\ge4$, then $M\ge2$, $M\le N/h$, and $\log M$ and $\Lambda$ have the same order for large $d$ (if $b+1<h$, both have order $d$). Also $Mb/N\le R^{-1/2}=O(1/\Lambda)$. Theorem~\ref{memory} follows with $u=1/d$. If $R<4$ and $d$ is large, then $\Lambda=O(1)$, and it suffices that $\gain\le2+O(1/d)+(\log \ell)/N$ except with probability $e^{-N/d}$. This was shown at the end of Section~\ref{s:codes}. For bounded $d$ use $\gain\le\log d$.
+
+For Theorem~\ref{tail} choose $u=c'\varepsilon\Lambda/d$ with a small constant $c'\le1$. Then $u\le1$, and the bound of Theorem~\ref{message} is $O(1/\Lambda+c'\varepsilon)$, which is less than $\varepsilon$ if $\Lambda\ge K/\varepsilon$ and $K$ is large.
+
+For Corollary~\ref{generator} divide the times into $M$ intervals with $M$ as above. For each interval and state the generator defines a probability distribution on the sequences of steps in the interval, given the first vertex. The conditional probabilities of single steps form a rule with $b$-bit messages. The state at the beginning of an interval is random given the output before it, but the fresh random bits are independent of that output. So the probability $\mu(w)$ of a tour $w$ is at most the product over the intervals of the largest probability of the steps of $w$ among all states, that is, $\mu(w)\le e^{-N(\log d-\gain(w))}$. The bound of Theorem~\ref{tail} was derived for such rules. With $\varepsilon=\frac12$ and \eqref{count} we get
+\[
+ \sum_w\min\big(\mu(w),T_d^{-1}\big)\le\P(\gain\ge\tfrac12)+T_de^{-N(\log d-1/2)}\le2e^{-cN\Lambda/(2d)}+e^{-N/2+o(N)} .
+\]
+Since $\Lambda\le d$, the last term is smaller than the first one if $c$ is small.\qed
+
+
+\section{Close returns}
+We need that a tour rarely returns to the neighbourhood of a recently visited vertex. Two vertices in the same piece are a \emph{marked pair} if they are adjacent but not consecutive in the tour, or if their distance is at most $3$ and their times differ by at least $16$. Let $\delta$ be the proportion of vertices that belong to a marked pair.
+\begin{lemma}\label{return}
+There is a code with $L_{\mathrm{ret}}\le \ld-\frac\delta8+O\big(\frac{\log d}d\big)$.
+\end{lemma}
+\begin{proof}
+\emph{A better guess.} For a sequence of $h$ steps from a given vertex let $J$ be the number of times $j<h$ at which the vertex belongs to a marked pair with an earlier vertex. We claim that $\E e^J=e^{O(1+h/d)}$ if the steps are independent and uniform. Let $j\ge16$ and condition on the walk up to time $j-16$. If the vertex at time $j$ is adjacent to a vertex at a time $i$ with $j-16<i<j-1$, then some direction was used twice in the last $16$ steps, which has probability $O(1/d)$. The vertices at distance at most $3$ from the walk up to time $j-16$ number $O(hd^3)$. The probability of being at a given vertex after $16$ steps is at most the probability of returning after $16$ steps, by the Cauchy--Schwarz inequality, and this is at most $15!!/d^8$ since the directions must be paired. So the conditional probability of a mark at time $j$ is $O(1/d+hd^3/d^8)=O(1/d)$. For the times in a fixed residue class modulo $16$ this bounds the mean of the product of $e^{16}$ over the marks by $(1+O(1/d))^{h/16}$, apart from the first $16$ times. H\"older's inequality for the $16$ classes proves the claim.
+
+Let $q$ be the distribution of $h$ steps whose density with respect to the uniform one is proportional to $e^J$. It predicts each step from the first vertex and the previous steps. On a tour it has the gain $g=\frac1N\sum J-O(1/d)$, where the sum is over the pieces.
+
+\emph{The code.} Give the pieces independent uniform priorities in $[0,1]$. First reveal the pieces with priority $t\ge\frac12$ in decreasing order, following the path. Suppose a row $x$ has priority $t$, and let $a_i$ be the prediction of $q$ for the direction $i$. Choose among the neighbours that have not been the target of a revealed step, with probabilities proportional to $\sqrt{a_i/d}$. Let $k'_x$ be the number of neighbours of $x$ that are targets of rows in $B(x)$. Each other neighbour is still available with probability $t$. So by the Cauchy--Schwarz inequality the sum $Z$ of the weights satisfies
+\[
+ \E[\log Z\mid t]\le\log\E[Z\mid t]\le\tfrac12\log\big(t^2+(1-t^2)k'_x/d\big)\le\log t+O(k'_x/d).
+\]
+The length of the row is $\log Z+\frac12(\log\frac1{a}+\log d)$ with $a$ the prediction for the actual step.
+
+After that the vertices whose rows are not yet revealed are known. Give them new independent uniform priorities $v\in[0,1]$, reveal their targets in decreasing order, and choose uniformly among the available neighbours. Given that $x$ remains and its priority is $v$, the actual target is available, another target of $B(x)$ with probability $v$, and a target of another piece with probability $v/2$. So the mean length is at most
+\[
+ \int_0^1\log\big(1+v\,\tfrac{d+k'_x}2\big)dv\le\log\tfrac d2-1+O\Big(\frac{k'_x+\log d}d\Big).
+\]
+Each row belongs to the first kind with probability $\frac12$. As $\int_{1/2}^1\log t\,dt=\frac12\log2-\frac12$, the constants add up to
+\[
+ \tfrac12\log2-\tfrac12+\tfrac12\log d-\tfrac g4+\tfrac12\big(\log\tfrac d2-1\big)=\ld-\tfrac g4 .
+\]
+A set of $m$ vertices contains at most $m\log_2m$ ordered pairs of adjacent vertices. The targets of the rows of a piece are its vertices except one, and one other vertex. So $\overline{k'}\le\log_2h+d/h=O(\log d)$. The length is therefore $\ld-g/4+O((\log d)/d)$.
+
+\emph{Both directions.} The map $x'_j=x_{N-1-j}\oplus x_{N-1}$ sends tours to tours bijectively and pieces to translates of pieces. Use the code above also for the image, and take the mean of the two lengths. A vertex of a marked pair is counted in $J$ for the tour or for its image, so the sum of the two gains is at least $\delta-O(1/d)$.
+\end{proof}
+
+For a vertex $x$ and a piece $B$ let $n_{xB}$ be the number of neighbours of $x$ in $B$, and
+\[
+ k_x=n_{x,B(x)}=2-I_x+a_x,\qquad A_x=\sum_Bn_{xB}(n_{xB}-1),
+\]
+where $I_x$ is $1$ for the first and last vertex of a piece and $0$ otherwise, and $a_x$ counts the neighbours in $B(x)$ that are not consecutive to $x$.
+\begin{lemma}\label{incidence}
+$\displaystyle\bar a=O(\delta\log d)$ and $\displaystyle\bar A+\E_{x\sim y}\sum_Bn_{xB}n_{yB}=O(1+\delta d\log d)$.
+\end{lemma}
+\begin{proof}
+A set of $m$ vertices contains at most $m(\log_2m)d^{r-1}$ ordered pairs at distance $r\in\{1,2,3\}$. This follows by induction if one splits the set by a coordinate that is not constant into parts of sizes $m_0\ge m_1$. There are at most $2m_1d^{r-1}$ ordered pairs between the parts, and $m\log_2m\ge m_0\log_2m_0+m_1\log_2m_1+2m_1$. Apply this to the marked vertices of each piece. Pairs counted by $a_x$ are marked, which gives the first claim. A pair at distance $2$ or $3$ in a piece is marked or has time difference below $16$. So there are $O(N+N\delta d\log d)$ ordered pairs at distance $2$ in the same piece and $O(N+N\delta d^2\log d)$ at distance $3$. Every pair at distance $2$ has two common neighbours, which gives the bound for $\bar A$. The last sum is $\frac1{Nd}$ times the number of walks with three steps whose ends are in the same piece. The ends have distance $1$, with $3d-2$ walks for each of the $O(N(1+\bar a))$ pairs, or distance $3$ with $6$ walks for each pair.
+\end{proof}
+
+\section{Revealing the last half precisely}
+Let $P$ be the adjacency matrix of $Q_d$ divided by $d$. It is symmetric with eigenvalues in $[-1,1]$. On functions use $\bil fg=\frac1N\sum_xf(x)g(x)$ and the corresponding norm.
+
+Let $\cC$ be a partition of the times into equal intervals of a length divisible by $h$. We call the corresponding sets of vertices \emph{groups}. Let $\kappa$ be the proportion of ordered pairs $x\sim y$ that lie in the same group but in different pieces. Let $A_\cC=\sum_{C\in\cC}\|P\one_C\|^2$, unless the groups are the pieces, in which case we put $A_\cC=0$ in this section. (Then also $\kappa=0$.)
+
+Choose each group independently with probability $\frac12$ to be \emph{late}. Suppose that the rows of all groups that are not late have been revealed. We now reveal the late groups. Give their pieces independent uniform priorities in $[0,\frac12]$ and reveal the pieces in decreasing order. So a given row is late and has a priority in $[t,t+dt]$ with probability $dt$, for $0\le t\le\frac12$. The uniform choice among all neighbours of $x$ that are not yet visited would have length close to $\log(dt)$, and the following lemma reaches this value with an error $O(1/d)$.
+\begin{lemma}\label{late}
+The late rows can be revealed with mean length per vertex, summed over late rows and divided by $N$, at most
+\[
+ \int_0^{1/2}\log(dt)\,dt+O(E+\kappa+A_\cC),\qquad E=\frac{1+\delta\log^2d}d .
+\]
+\end{lemma}
+\begin{proof}
+Let a piece with priority $t$ be the next one. Let $U$ be the union of all pieces that are not yet revealed, including this one, and keep $U$ fixed while the piece is revealed. For the last row of a piece use the uniform distribution on all $d$ neighbours. All other rows of the piece have their target in $U$. Put $s=dt$. Given the current piece with priority $t$, any other piece is contained in $U$ with probability $2t$ if it is in the same group, and $t$ otherwise. We compare the mean length of a row with $\log s$. For last rows the difference is $\log\frac1t$, which contributes $O(1/h)$.
+
+\emph{Small $t$.} For $t<1/d$ choose uniformly among the neighbours in $U$. Their mean number is at most $k_x+2dt\le k_x+2$, so the mean length is at most $k_x+1$. As $-\int_0^{1/d}\log(dt)\,dt=\frac1d$, these $t$ contribute $O((1+\bar k)/d)=O(E)$ to the difference.
+
+\emph{Other $t$.} Let $\frac1d\le t\le\frac12$, so $s\ge1$. For all vertices $z$ let
+\[
+ m_z=|\Gamma(z)\cap U|-s-2(1-t),\qquad w_z=e^{-m_z/s}\le e^3,
+\]
+where $\Gamma(z)$ is the set of neighbours. In the row of $x$ choose among the neighbours $y\in U$, except the predecessor of $x$ if it is in the same piece, with probabilities proportional to $w_y$. Let $Z_x$ be the sum of these $w_y$. The length is $\log Z_x+m_{x^+}/s$. From $\log\zeta\le\zeta-1$ for $\zeta=w_xZ_x/s$,
+\begin{equation}\label{tangent}
+ \log Z_x+\frac{m_{x^+}}s-\log s\ \le\ -1+\frac{m_x+m_{x^+}}s+\frac{w_xZ_x}s .
+\end{equation}
+
+\emph{Linear terms.} Let $z$ be in the current piece and let $c_z$ be the number of its neighbours in the same group. The mean of $|\Gamma(z)\cap U|$ is $k_z+2t(c_z-k_z)+t(d-c_z)$, so
+\[
+ \E m_z=(1-t)(k_z-2)+t(c_z-k_z)\le a_z+t(c_z-k_z).
+\]
+Every vertex occurs at most twice in \eqref{tangent}. Since the mean of $c_z-k_z$ is $\kappa d$, the linear terms contribute at most $2\bar a/s+2\kappa$ on average over the rows.
+
+\emph{The last term.} It is nonnegative, so for an upper bound we may include last rows. Its mean over the rows is
+\begin{equation}\label{quad}
+ \frac1N\sum_x\ \sum_{y}\frac{\P(y\in U)}s\,W_{xy},\qquad W_{xy}=\E[w_xw_y\mid y\in U],
+\end{equation}
+where $y$ runs over the neighbours of $x$ except its predecessor in the same piece, and all probabilities are conditional on the piece of $x$ having priority $t$. Let $r_B=n_{xB}+n_{yB}$, so $\sum_Br_B=2d$, and $\rho_{xy}=r_{B(x)}+r_{B(y)}$, or $\rho_{xy}=r_{B(x)}$ if $B(x)=B(y)$. Sums over $B$ marked with a prime omit $B(x)$ and $B(y)$. We claim that
+\begin{equation}\label{log}
+ \log W_{xy}\le-\frac{(1-t)(\rho_{xy}-4)}s+\frac t{2s^2}{\sum_B}'r_B^2+j_{xy},\qquad j_{xy}=\sum_{C\in\cC}\big(P\one_C(x)+P\one_C(y)\big)^2,
+\end{equation}
+where $j_{xy}$ can be omitted if the groups are the pieces. First suppose that the pieces other than $B(x),B(y)$ are in $U$ independently with probability $t$. Since $\log(1+t(e^{-r}-1))\le t(-r+r^2/2)$ for $r\ge0$,
+\[
+ \log W_{xy}\le\frac{2s+4(1-t)-\rho_{xy}}s-\frac ts(2d-\rho_{xy})+\frac t{2s^2}{\sum_B}'r_B^2,
+\]
+and this is \eqref{log} without $j_{xy}$. In general, the other pieces in the groups of $x$ and $y$ are in $U$ independently with probability $2t$. As $w_xw_y$ decreases when pieces are added to $U$, we may replace $2t$ by $t$. The other groups are independent of each other. A group $C$ contributes the factor $\frac12\big(1+\prod_{B\subset C}(1-\alpha_B)\big)$ with $\alpha_B=2t(1-e^{-r_B/s})$. With $\alpha=\sum_{B\subset C}\alpha_B$ its logarithm is at most
+\[
+ \tfrac12(e^{-\alpha}-1)\le-\frac\alpha2+\frac{\alpha^2}4\le t\sum_{B\subset C}\Big(-\frac{r_B}s+\frac{r_B^2}{2s^2}\Big)+\big(P\one_C(x)+P\one_C(y)\big)^2,
+\]
+because $\alpha\le\frac{2t}s\sum_{B\subset C}r_B=2(P\one_C(x)+P\one_C(y))$. This proves \eqref{log}.
+
+We also use: if $0\le W\le e^6$ and $\log W\le-\alpha+\beta$ with $\alpha,\beta\ge0$, then
+\begin{equation}\label{cap}
+ W\le1-\alpha+\tfrac12\alpha^2+e^6\beta,
+\end{equation}
+since $W(1-\beta)\le We^{-\beta}\le e^{-\alpha}$.
+
+\emph{Different pieces.} Let $B(y)\ne B(x)$. Each of the vertices $x$ and $y$ has a neighbour in the piece of the other, so $\rho_{xy}\ge(2-I_x)+(2-I_y)+2$. Moreover $\frac t{2s^2}\sum'r_B^2\le\frac1s+\frac{R_{xy}}{2ds}$ with $R_{xy}=\sum_Br_B(r_B-1)$, because $\frac t{s^2}=\frac1{ds}$. So
+\[
+ \log W_{xy}\le-\frac{2(1-t)}s+\frac1s+\frac{I_x+I_y}s+\frac{R_{xy}}{2ds}+j_{xy}
+ =-\frac1s+\frac2d+\frac{I_x+I_y}s+\frac{R_{xy}}{2ds}+j_{xy},
+\]
+and \eqref{cap} with $\alpha=\frac1s$ applies. The factor $\P(y\in U)/s$ is $\frac1d$, or $\frac2d$ if $x$ and $y$ are in the same group. The mean of $R_{xy}$ over adjacent pairs is $O(1+\delta d\log d)$ by Lemma~\ref{incidence}, and that of $j_{xy}$ is at most $4A_\cC$. As $1-\frac1s\ge0$, these pairs contribute to \eqref{quad} at most
+\[
+ 1-\frac1s+O\Big(\frac1{s^2}+\frac1d+\frac{1}{hs}+\frac{\delta\log d}s+A_\cC+\kappa\Big).
+\]
+
+\emph{The successor.} Let $y=x^+$ be in the same piece. Then $\P(y\in U)=1$ and $\rho_{xy}=k_x+k_y\ge4-I_x-I_y$. From $r_B^2\le2n_{xB}^2+2n_{yB}^2$ we get $\sum r_B^2\le4d+2A_x+2A_y$. So \eqref{log} and \eqref{cap} with $\alpha=0$ give $W_{xy}\le1+O(\frac1s+\frac{A_x+A_y}{ds}+j_{xy})$. The mean of $j_{x,x^+}$ is at most $4A_\cC$. So the successors contribute at most
+\[
+ \frac1s+O\Big(\frac{1+\bar A/d}{s^2}+A_\cC\Big).
+\]
+\emph{Other pairs in the same piece} contribute at most $e^6\bar a/s$.
+
+The terms $-\frac1s$ and $+\frac1s$ cancel. The term $-1$ in \eqref{tangent} is missing only for last rows, which costs $1/h$. Altogether, for $t\ge1/d$ the mean difference of the lengths is
+\[
+ O\Big(\frac{1+\delta\log d}{s^2}+\frac{\delta\log d}s+\frac1{hs}+\frac1d+\kappa+A_\cC\Big),
+\]
+by Lemma~\ref{incidence}. Now $\int_{1/d}^{1/2}\frac{dt}{s^2}\le\frac1d$ and $\int_{1/d}^{1/2}\frac{dt}s\le\frac{\log d}d$.
+\end{proof}
+
+\section{Blocks have few inner edges}
+For functions $g$ let $\cL=I-P$ and $\cE(g)=\bil g{\cL g}=\frac12\E_{x\sim y}(g(x)-g(y))^2$.
+\begin{lemma}\label{energy}
+Except on a set of tours of probability $e^{-Nu}$, every function $f$ that is constant $\pm1$ on each piece satisfies
+\[
+ \cE(Pf)\le C\Big(\frac1d+u\Big),\qquad\bil f{Pf}\le\|Pf\|^2+C\Big(\frac1d+u\Big).
+\]
+\end{lemma}
+\begin{proof}
+The header contains the signs of the pieces in chronological order, which costs $O(1/h)$ per vertex, and a number $j\in\{1,2\}$. Give the pieces independent uniform priorities in $[0,1]$ and reveal them in decreasing order. Pieces with $t<\frac12$ are revealed as in Lemma~\ref{late}, where the groups are the pieces. For pieces with $t\ge\frac12$ let $U$ be as in the proof of that lemma, and use the uniform distribution for last rows.
+
+For $t>\frac34$ choose uniformly among the neighbours in $U$. Their mean number is at most $dt+k_x$, so the difference to $\log(dt)$ is $O(k_x/d)$. For $\frac12\le t\le\frac34$ let
+\[
+ \widehat\phi=\frac{P^j(f\one_{U^c})}{1-t} .
+\]
+This function is known when the piece is revealed, and $|\widehat\phi|\le4$. Choose the neighbour $y\in U$ of $x$ with probability proportional to $\exp(\gamma f(x)(\widehat\phi(y)-\widehat\phi(x)))$, where $0<\gamma\le1$ is a constant. Let $Z$ be the sum of these weights. Along the piece $f(x)$ and $\widehat\phi$ do not change, so the exponents of the actual steps add up to at most $8\gamma$ in absolute value, which is $O(1/h)$ per row. Further $\log Z\le\log(dt)-1+Z/(dt)$. A neighbour in a different piece is in $U$ with probability $t$. Those in the same piece are always in $U$ and add $O(k_x/d)$. So the mean of $Z/(dt)$ over the rows is at most
+\begin{equation}\label{exp}
+ \E_{x\sim y}\,\E\big[\exp\big(\gamma f(x)(\widehat\phi(y)-\widehat\phi(x))\big)\mid B(x),B(y)\subset U\big]+O(\bar k/d).
+\end{equation}
+
+Let $\phi=P^jf=\sum_Bf_BP^j\one_B$, where $f_B$ is the sign of $B$. Under the condition in \eqref{exp}, the pieces other than $B(x),B(y)$ are in $U^c$ independently with probability $1-t$. So for $z\in\{x,y\}$ the mean of $\widehat\phi(z)$ differs from $\phi(z)$ by at most $P^j\one_{B(x)}(z)+P^j\one_{B(y)}(z)$, and $\E(\widehat\phi(z)-\phi(z))^2=O(\sum_B(P^j\one_B(z))^2)$. Put $\kappa_i=\sum_B\bil{\one_B}{P^i\one_B}$. The mean over $x\sim y$ of the first bound is $\kappa_j+\kappa_{j+1}$, and of the second one $O(\kappa_{2j})$. We have $\kappa_1=\bar k/d$, $\kappa_2=\frac{d+\bar A}{d^2}$ and $\kappa_i\le\kappa_2$ for $i>2$, since the eigenvalues of $P$ are in $[-1,1]$. All of these are $O(E)$ by Lemma~\ref{incidence}. With $e^g\le1+g+O(g^2)$ for $|g|\le8$, \eqref{exp} is at most
+\[
+ 1-\gamma\bil f{\cL\phi}+O\big(\gamma^2\cE(\phi)\big)+O(E).
+\]
+Since $\int_0^1\log(dt)\,dt=\ld$, we have found a code of length
+\[
+ L_j\le \ld-\frac\gamma4\bil f{\cL P^jf}+C\gamma^2\cE(P^jf)+C\,\frac{1+\delta\log^2d}d .
+\]
+Mix it with the code of Lemma~\ref{return}, which gets the weight $\lambda=K(\log^2d)/d$. If $K$ is a large constant, then $\lambda\delta/8$ outweighs the term with $\delta$. The error $\lambda\,O((\log d)/d)$ is $O(1/d)$. As $\lambda\le\frac12$ for large $d$, Lemma~\ref{code} yields, except with probability $e^{-Nu}$, for all $f$ and both $j$
+\[
+ \bil f{\cL P^jf}\le C'\gamma\,\cE(P^jf)+C_\gamma\Big(\frac1d+u\Big).
+\]
+Fix $\gamma$ with $C'\gamma\le\frac12$. For $j=2$ the left side is $\cE(Pf)$, and $\cE(P^2f)\le\cE(Pf)$. This gives the first claim. For $j=1$ the left side is $\bil f{Pf}-\|Pf\|^2$, and the second claim follows from the first.
+\end{proof}
+
+\begin{lemma}\label{blocks}
+Let $2\le M\le N/h$ be a power of two, let $\cC$ be the partition into the $M$ blocks, $\rho=\sum_{C\in\cC}\bil{\one_C}{P\one_C}$ the proportion of ordered adjacent pairs inside blocks, and $A_\cC=\sum_{C\in\cC}\|P\one_C\|^2$. Except on the set in Lemma~\ref{energy},
+\[
+ \rho+A_\cC\le C\,\frac{1+du}{\log M} .
+\]
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{energy} to $f=\sum_C\sigma_C\one_C$ with independent uniform signs $\sigma_C$ and take means. This gives
+\begin{equation}\label{S}
+ S:=\sum_C\cE(P\one_C)\le C\Big(\frac1d+u\Big),\qquad\rho\le A_\cC+C\Big(\frac1d+u\Big).
+\end{equation}
+For $g=P\one_C\ge0$ the mean is $1/M$. Let $\alpha=\|g\|^2$ and $\Ent(g^2)=\E g^2\log(g^2/\alpha)$ for a uniform random vertex. By Jensen's inequality for the density $g^2/\alpha$, $\E\frac{g^2}\alpha\log\frac1g\le\log\frac{\E g}\alpha=\log\frac1{M\alpha}$. Hence $\Ent(g^2)\ge\alpha\log(\alpha M^2)$. On the other hand
+\[
+ \Ent(g^2)\le2d\,\cE(g).
+\]
+This is the logarithmic Sobolev inequality of the cube, up to a constant factor. It follows from the subadditivity of entropy over the coordinates and the bound $\Ent(g^2)\le(p-q)^2$ for a function $g$ with two equally likely values $p,q\ge0$, which holds since $\log\zeta\le\zeta-1$ gives $\Ent(g^2)\le\frac{(p^2-q^2)^2}{2(p^2+q^2)}$. Sum over the $M$ blocks. By convexity of $\alpha\log\alpha$,
+\[
+ 2dS\ge\sum_C\alpha_C\log(\alpha_CM^2)\ge A_\cC\log(A_\cC M)\ge A_\cC\log M-\tfrac1e .
+\]
+So $A_\cC\le(2dS+1)/\log M$. Insert \eqref{S} and use $\log M\le d$.
+\end{proof}
+
+\section{Proof of Theorem \ref{message}}
+The header contains the number of the best rule and the best messages, which costs $(\log \ell+Mb\log2)/N$. Give the $M$ blocks independent uniform priorities in $[0,1]$. Reveal first those with priority $t\ge\frac12$ in decreasing order. Let $U$ be the set of vertices not in revealed blocks, fixed during each block. For the last row of a block use the uniform distribution. In every other row $x$ choose among the neighbours in $U$ with probabilities proportional to $\sqrt{a_i/d}$, where $a_i$ is the prediction of the rule for the direction $i$. It is known, because the first vertex of the block and the message are known. As in the proof of Lemma~\ref{return}, if $c_x$ is the number of neighbours of $x$ in its block, the sum $Z$ of the weights satisfies $\E[\log Z\mid t]\le\log t+O(c_x/d)$. So the mean length of the row is at most
+\[
+ \log(dt)+\tfrac12\Big(\log\frac1a-\log d\Big)+O(c_x/d),
+\]
+where $a$ is the prediction for the actual step. The mean of $c_x/d$ is $\rho$. In a last row the length is $\log d$ instead. This costs at most $\log d$ for each block, hence $O((\log d)/h)$ per vertex. As a row has $t\ge\frac12$ with probability $\frac12$, these rows contribute at most
+\[
+ \int_{1/2}^1\log(dt)\,dt-\frac{\gain}4+O\Big(\rho+\frac1d\Big).
+\]
+Each block is late with probability $\frac12$, independently. Reveal the late blocks by Lemma~\ref{late}, where the groups are the blocks. Here $\kappa\le\rho$. The total length is
+\[
+ L\le \ld-\frac{\gain}4+O\Big(\frac{1+\delta\log^2d}d+\rho+A_\cC\Big)+\frac{\log \ell+Mb\log2}N .
+\]
+We may assume $\gain\ge0$. Mix with the code of Lemma~\ref{return} as in the proof of Lemma~\ref{energy}. This removes the term with $\delta$ and leaves at least $\gain/8$. By Lemma~\ref{code}, except with probability $e^{-Nu}$,
+\[
+ \frac{\gain}8\le C\Big(\frac1d+u+\rho+A_\cC\Big)+\frac{\log \ell+Mb}N .
+\]
+Outside the exceptional set of Lemma~\ref{energy}, Lemma~\ref{blocks} bounds $\rho+A_\cC$. Finally $\frac1d+u\le\frac{1+du}{\log M}$ because $\log M\le d$.\qed
+
+
+\section{Open questions}
+\begin{question}
+Does $H(d)^{1/2^d}-d/e$ converge as $d\to\infty$?
+\end{question}
+The proof gives no explicit $d_0$ in Theorem~\ref{main}. Section~\ref{s:constant} explains why the method stops near $0.208$.
+\begin{question}
+What is the right order of the largest gain with $b$ bits? Theorem~\ref{memory} gives the upper bound $O(1/\log(N/b))$. We have no lower bound of this order.
+\end{question}
+
+\section{Verification and provenance}\label{s:verification}
+\paragraph{Lean.} The files \lean{TourRank.lean} and \lean{TourLoss.lean} contain a complete proof of Theorems~\ref{rank} and~\ref{loss}. There a path is a list without repetitions that contains every vertex, starts at $o$ and has adjacent consecutive entries. The file \lean{CubeSwitch.lean} contains the finite counting step of Section~\ref{s:switch}. It takes the joining of two layers (Lemmas \ref{family} and~\ref{join}), a lower bound for the number of matchings that can be switched, and the existence of short repairs as hypotheses. All of them compile with Lean 4.37.1 and Mathlib and use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. They are in the public repository \href{https://github.com/Sinity/hamilton-cycles}{Sinity/hamilton-cycles}, in the directories \lean{prediction} and \lean{cube/lean}.
+\begin{center}\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{60mm}>{\raggedright\arraybackslash}p{87mm}@{}}\toprule
+{\sffamily\bfseries Statement}&{\sffamily\bfseries Proof}\\\midrule
+Theorem \ref{main}, Corollary \ref{cor}&written, with the exact computation \lean{constant.py}\\
+Counting outputs in Lemma \ref{switch}&component: \lean{CubeSwitch.Patch.output_count}, \lean{tour_bound}, \lean{all_switches_bound}, \lean{zero_switch}\\
+Theorem \ref{rank}&Lean: \lean{TourRank.sum_prod_rank_le}\\
+Inequality (\ref{claim}), for any $b$ with (\ref{b})&Lean: \lean{TourRank.weight_sum_le}\\
+Choosing uniformly: $\sum_\pi\prod_y(r_y\vee1)^{-1}\le1$&Lean: \lean{TourRank.sum_uniform_le_one}\\
+Inequality (\ref{mgf}), Theorem \ref{loss}&Lean: \lean{TourRank.mgf}, \lean{TourRank.avg_abs_loss_le}\\
+Theorem \ref{ranks}, Corollary \ref{cube}, Theorem \ref{visited}&written, for the cube with Theorem \ref{main}\\
+Theorems \ref{memory}, \ref{tail}, \ref{message}, Corollary \ref{generator}&written, with Theorem \ref{main}\\\bottomrule
+\end{tabular}\end{center}
+Mathlib's own Hamilton cycles give paths in the sense above, by \lean{TourRank.isPathFrom_order}.
+
+\paragraph{Programs.} \lean{constant.py} proves the constant in Section~\ref{s:constant} in rational arithmetic with the standard library only. \lean{small.py} checks Theorem~\ref{rank}, the reflected Gray code, the expansion (\ref{neg}), Lemma~\ref{incidence} and other finite steps on small cubes. No proof depends on \lean{small.py}.
+
+\paragraph{Editions.} This text replaces three preprints of 27 December 2026: \emph{Counting Hamilton cycles in the hypercube up to a bounded additive term}, \emph{Predicting the next step of a random Hamilton cycle} and \emph{Predicting a random Hamilton cycle of the hypercube takes linear memory}. An earlier working paper had $\lambda=1$ with the error $O(\log d)$ for the root.
+
+\provenance{Sinity directed the work. AI systems developed the arguments, the formal proofs, the programs and the text, and other AI systems checked the written proofs. There has been no independent human review. A literature search on 27 December 2026 found no earlier proof of these results. It was not exhaustive, and there is no claim of priority. Text licensed CC BY 4.0, code Apache 2.0.}
+
+\begin{thebibliography}{99}
+\bibitem{BP} V.~Batagelj and T.~Pisanski, \emph{Hamiltonian cycles in the Cartesian product of a tree and a cycle}, Discrete Math. \textbf{38} (1982), 311--312.
+\bibitem{BLS} C.~Bordenave, M.~Lelarge and J.~Salez, \emph{Matchings on infinite graphs}, Probab. Theory Related Fields \textbf{157} (2013), 183--208, \href{https://arxiv.org/abs/1102.0712}{arXiv:1102.0712}.
+\bibitem{B} L.~M. Br\`egman, \emph{Some properties of nonnegative matrices and their permanents}, Soviet Math. Dokl. \textbf{14} (1973), 945--949.
+\bibitem{CM} H.~Cancela and E.~Mordecki, \href{https://www.cmat.edu.uy/~mordecki/articles/warnsdorff.pdf}{\emph{Counting knight's tours through the randomized Warnsdorff rule}}.
+\bibitem{CK} B.~Cuckler and J.~Kahn, \emph{Hamiltonian cycles in Dirac graphs}, Combinatorica \textbf{29} (2009), 299--326.
+\bibitem{HL} O.~J. Heilmann and E.~H. Lieb, \emph{Theory of monomer--dimer systems}, Comm. Math. Phys. \textbf{25} (1972), 190--232.
+\bibitem{K} M.~Krivelevich, \emph{On the number of Hamilton cycles in pseudo-random graphs}, Electron. J. Combin. \textbf{19} (2012), P25.
+\bibitem{MN1} B.~Menuhin and M.~Naor, \emph{Keep that card in mind: card guessing with limited memory}, \href{https://arxiv.org/abs/2107.03885}{arXiv:2107.03885}.
+\bibitem{MN} B.~Menuhin and M.~Naor, \emph{Shuffling cards when you are of very little brain: low memory generation of permutations}, \href{https://arxiv.org/abs/2505.01287}{arXiv:2505.01287}.
+\bibitem{M} T.~M\"utze, \href{https://www.combinatorics.org/ojs/index.php/eljc/article/view/ds26}{\emph{Combinatorial Gray codes -- an updated survey}}, Electron. J. Combin., DS26.
+\bibitem{PP} A.~L. Perezhogin and V.~N. Potapov, \emph{On the number of Hamiltonian cycles in a Boolean cube} (2001), English version \href{https://arxiv.org/abs/2610.11941}{arXiv:2610.11941}.
+\bibitem{R} J.~Radhakrishnan, \emph{An entropy proof of Bregman's theorem}, J. Combin. Theory Ser. A \textbf{77} (1997), 161--164.
+\bibitem{Sc} A.~Schrijver, \emph{A short proof of Minc's conjecture}, J. Combin. Theory Ser. A \textbf{25} (1978), 80--83.
+\bibitem{S} A.~Schrijver, \emph{Counting $1$-factors in regular bipartite graphs}, J. Combin. Theory Ser. B \textbf{72} (1998), 122--135.
+\end{thebibliography}
+\end{document}
