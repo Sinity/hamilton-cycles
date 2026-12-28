@@ -57,3 +57,23 @@ named in the papers, use only `propext`, `Classical.choice` and `Quot.sound`.
 
 Code is under the [Apache License 2.0](LICENSE). The papers are under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## The sharp vertex deletion bound for Hamilton paths in Johnson graphs
+
+[Preprint](johnson/johnson.pdf) · [LaTeX](johnson/johnson.tex) · [Finite bases](johnson/check.py) · [Independent replay](johnson/bitsets.py) · [Disputed example](johnson/example.py)
+
+For 2 ≤ k ≤ n − 2, deleting any k(n − k) − 3 vertices of J(n,k) leaves a spanning path between every two distinct surviving vertices. One more deletion can prevent this, as observed in [MathOverflow 158635](https://mathoverflow.net/questions/158635).
+
+[Lü and Liu, Section 4](https://arxiv.org/pdf/2609.12617v1#page=15) report an obstruction in J(6,3). After deleting 123, 134, 146, 345, 356 and 456, a spanning path with their specified ends is
+
+    235 125 124 126 136 135 145 156 256 236 234 346 246 245
+
+Run these commands with Python 3.10 or later from the repository root.
+
+    python3 -IB johnson/example.py
+    python3 -IB johnson/check.py
+    python3 -IB johnson/bitsets.py
+
+The first counts 17,008 paths in the example. The other programs each construct and verify 21,380 paths for orbit representatives in the finite part of the proof. One uses permutations and the other generates the orbits by adjacent swaps. The proof relies on these finite cases. No Lean verification. To rebuild the PDF, run `pdflatex -halt-on-error johnson.tex` three times in its directory with TeX Live 2025.
+
+AI systems developed and checked this preprint under Sinity’s direction. No human peer review or priority claim. Code under Apache 2.0 and text under CC BY 4.0.

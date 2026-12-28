@@ -1,0 +1,126 @@
+% Copyright 2026 Sinity. CC BY 4.0
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=27mm,vmargin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,xcolor,booktabs}
+\definecolor{ink}{HTML}{135675}
+\usepackage[colorlinks,allcolors=ink,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={The sharp vertex deletion bound for Hamilton paths in Johnson graphs},pdfauthor={Sinity}}
+\title{The sharp vertex deletion bound for Hamilton paths in Johnson graphs}
+\author{Sinity}
+\date{Research preprint \quad 28 December 2026}
+\raggedbottom
+\begin{document}
+\maketitle
+\begin{abstract}
+After deleting at most $k(n-k)-3$ vertices from the Johnson graph $J(n,k)$, any two distinct remaining vertices are the ends of a spanning path. For $2\le k\le n-2$ the bound is sharp. The proof combines two disjoint trees for the pair case with an induction on coordinate layers. We give reproducible finite checks for the small cases and an explicit path for a reported obstruction in $J(6,3)$.
+\end{abstract}
+
+\section{The vertex question}
+Write $h=n-k$. The vertices of $J(n,k)$ are the $k$-subsets of an $n$-set. Two vertices are adjacent when one exchange takes one to the other. Each vertex thus has degree $kh$. A graph is Hamilton-connected if every two distinct vertices are the ends of a path visiting all vertices exactly once.
+
+\medskip\noindent\textbf{Theorem.}
+\emph{For $k,h\ge2$, the maximum number of arbitrary vertex deletions preserving Hamilton connectivity is $kh-3$.}
+
+The upper bound is the observation of jamisans in \href{https://mathoverflow.net/questions/158635}{MathOverflow 158635}. Leave a vertex and exactly two of its neighbours, deleting the other $kh-2$ neighbours. A path between the two remaining neighbours through the vertex can use no other vertex, yet a vertex at distance two survives.
+
+\paragraph{A disputed instance.}
+\href{https://arxiv.org/abs/2609.12617v1}{L\"u and Liu} give a degree-minus-three bound for edge failures and an $n-2$ guarantee for vertex failures for $n\ge5$ in the nontrivial range. At the start of \href{https://arxiv.org/pdf/2609.12617v1#page=15}{Section 4} they report an obstruction after deleting
+$123,134,146,345,356,456$ from $J(6,3)$, writing triples without braces. Here is a spanning path with their specified ends:
+\[
+\begin{gathered}
+235,125,124,126,136,135,145,\\
+156,256,236,234,346,246,245.
+\end{gathered}
+\]
+Each consecutive pair shares two elements. All fourteen surviving triples occur. Counting by the next vertex with a fixed final vertex gives $17\,008$ such paths, oriented from $235$ to $245$.
+
+We prove the lower bound by induction on $n$. Complementation exchanges $k,h$, so assume $k\le h$. Singleton layers are complete. We treat pairs separately and give all finite checks in Section~5.
+
+\newpage
+\section{Pairs as edges}
+Let $k=2$ and $n\ge7$. Regard pairs as edges of $K_n$. Remove the faulty edges and temporarily remove the prescribed end edges $x,y$. The remaining graph $H$ lacks at most $(2n-7)+2=2n-5$ edges. We seek an ordering of its edges that, with $x$ prepended and $y$ appended, has consecutive edges meeting.
+
+\paragraph{Two trees.}
+A loopless multigraph on $v\ge2$ points with at least $2(v-1)$ edges has two edge-disjoint spanning trees on some common subset of size at least two. Minimize such a subset subject to the edge count, then retain exactly $2(q-1)$ edges there, where $q$ is its size. Each nonempty subset $A$ now has at most $2(|A|-1)$ internal edges.
+
+To split these edges into trees, induct on $q$ from two parallel edges at $q=2$. If a proper subset of size at least two attains its bound, split it and its contraction independently. Discard contracted loops and keep parallel copies. The bounds after contraction follow by subtraction. Corresponding trees glue. Otherwise deleting any point shows that its degree is at least three, and some degree is three by averaging. Its neighbours are distinct because no pair is tight. Delete this point and add an edge between two of its neighbours. All subsets of size at least two in the smaller graph had slack before the addition. Apply induction, subdivide the added edge back through the deleted point in its tree, and attach that point by the third edge in the other tree.
+
+Since $\binom n2-(2n-5)\ge2(n-1)$, choose a largest set $W$ supporting two such trees in $H$. Its size $w$ is at least four by simplicity. Every outside point has at most one edge to $W$, else attach it to both trees. If $4\le w\le n-3$, at least $(n-w)(w-1)\ge3(n-4)$ cross edges are missing, impossible for $n>7$. At $n=7$ equality forces an outside triangle $a,b,c$ with one link each to $W$. Attach all three to the first tree by the link of $a$ and $ab,bc$, to the second by the links of $b,c$ and $ac$. This contradicts maximality. Thus $w\ge n-2$.
+
+\paragraph{A trail touching every edge.}
+Inside $W$ there is a trail visiting all its points between any two specified points, possibly equal. Take the symmetric difference of the first tree's odd-degree set with the required odd set (empty for equal ends). Pair the resulting points arbitrarily and take the symmetric difference of the corresponding paths in the second tree. Adding those edges to the first tree preserves connectivity and corrects exactly the required parities. Use an Euler trail.
+
+We want the trail to start on $x$ and end on $y$. With at most one outside point use ends in $W$. With two outside points $u,v$ there are one or two surviving cross edges, since $2(n-2)-(2n-5)=1$. If $uv$ is absent from $H$, use ends in $W$ unless, say, $x=uv$. Then start with a surviving cross edge into $W$. If $uv$ survives, at least $2n-6$ cross edges are absent, of which at most $2n-7$ are faults. Thus one prescribed edge, say $x$, is a cross edge. Start at its outside endpoint, use $uv$ if needed to reach a surviving cross edge, then enter $W$. In either case finish at an endpoint of $y$ in $W$, reversing the order if the names were exchanged.
+
+Every edge of $H$ touches a visited point. Assign each unused edge to one such endpoint and insert it at a visit there. All consecutive edges still meet, including at the prescribed ends. The final ordering need not be a trail.
+
+\newpage
+\section{Finding a coordinate}
+Now $3\le k\le h$ and $h\ge4$. Write $f$ for the number of faults and $s=kh-3-f\ge0$. For coordinate $i$ let $g_i$ count the faults containing it. The two layers omit or contain $i$ and have parameters $(k,h-1)$ and $(k-1,h)$, writing the subset size and its complement size. Both fall within the induction budgets if
+\[
+ f-g_i\le k(h-1)-3,\qquad g_i\le(k-1)h-3.\tag{1}
+\]
+If no coordinate works, each is low ($g_i\le k-1-s$) or high ($f-g_i\le h-1-s$). These alternatives are disjoint since $f>k+h-2-2s$. Let $C$ be the set of high coordinates.
+
+\paragraph{Counting low incidences.}
+Suppose $|C|=k-q$ with $q\ge1$. Each fault contains at least $q$ low coordinates. Counting their occurrences gives
+\[
+ q(kh-3-s)\le(h+q)(k-1-s).
+\]
+For $q\ge2$ the difference left minus right increases with $q$ and at two equals $kh-2k+h-4+hs>0$. For $q=1$, at most $h+1$ distinct faults can use just one low coordinate, since they must then contain all of $C$. Thus
+\[
+ 2f-(h+1)\le(h+1)(k-1-s),
+\]
+but the left side exceeds the right by $(k+s)(h-1)-6>0$. These contradictions still hold after interchanging $k,h$ since both are at least three and one at least four. Complementing interchanges high and low, so $|C|>k$ is impossible too.
+
+\paragraph{The exceptional configurations.}
+Now $|C|=k$. Every fault except possibly $C$ uses a low coordinate. Thus
+\[
+ kh-4-s=f-1\le h(k-1-s),\qquad h+(h-1)s\le4 .
+\]
+This forces $h=4$, $s=0$ and equality throughout. The faults are $C$ itself and single exchanges from it. Each low coordinate belongs to exactly $k-1$ faulty exchanges. Of its $k$ possible exchanges exactly one survives. Each high coordinate is removed in at least one surviving exchange, since at most three faults omit it.
+
+The four low coordinates therefore map onto the $k$ high ones by the surviving exchanges. For $k=3$ the fibre sizes are $2,1,1$, and for $k=4$ they are all one. Permuting coordinates within the two classes gives one representative in either case. These two cases are checked directly in Section~5. In all other cases we have a split satisfying (1).
+
+\newpage
+\section{Joining paths in the layers}
+By induction both surviving layers are Hamilton-connected. Cross adjacency is inclusion between a $(k-1)$-set and a $k$-set on the other coordinates. From the layer omitting $i$ the cross degree is $k$, in reverse $h$.
+
+Viewed from either layer let $x$ be its original cross degree, $y$ the reverse degree, $M=\binom{x+y-1}x$ its original size, $g$ the faults in the opposite layer and $p=M-f+g$ its surviving size. Then
+\[
+ 2yg<x(p-1).\tag{2}
+\]
+Indeed $0\le g\le(x-1)y-3$, $f\le xy-3$, so it suffices to check
+$x(M-xy+2)+(x-2y)g>0$ at the two endpoints. At zero use $M\ge xy$, true at $(3,3)$ with $M/(xy)$ increasing in either argument by the binomial recurrence. In particular $p\ge3$. At the other endpoint we need
+\[
+ x(M-y-1)-2y((x-1)y-3)>0.
+\]
+For $x=3$ this is $(y-3)(y^2-2y+2)/2>0$. For $x\ge4,y\ge5$,
+$M\ge\binom{y+3}4>2y^2+y+1$ by expansion at $y=5$. The latter strict bound on $M$ holds also for $y=4,x\ge5$ or $y=3,x\ge6$. At $(4,3),(5,3),(4,4)$ the required differences are $8,31,48$.
+
+\paragraph{Different layers.}
+There are at least $xp-yg>x(p+1)/2\ge2x$ surviving cross edges. Applying this from both sides gives more than $k+h$. Thus a cross edge avoids both prescribed ends. Use it to join spanning paths in the two layers from the prescribed ends to the corresponding ends of this edge.
+
+\paragraph{One layer.}
+Take a spanning path there between the prescribed ends. Seek a consecutive pair with distinct representatives among its surviving cross neighbours. A failed pair has a vertex with none, or both have the same singleton. At least $x$ cross incidences are therefore lost on that pair, since $2x-2\ge x$. Each lost incidence counts at most twice on the path and there are at most $yg$ such incidences. Failure everywhere would give $x(p-1)\le2yg$, contradicting (2). Replace one successful path edge by the two cross edges and a spanning path between their distinct representatives in the other layer.
+
+\section{Finite verification}
+For $n\le6$ we enumerate all fault sets up to the bound, skipping only images under coordinate permutations. For the two exceptions in Section~3 use $C=\{0,\ldots,k-1\}$ and let $k+i$ map to $i\bmod k$ for $0\le i<4$. For each representative and each unordered pair of surviving vertices, construct a path. Check its ends, length, exact vertex set and every exchange. These positive witnesses suffice regardless of the search heuristics.
+
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\toprule
+$(n,k)$ & $(4,2)$ & $(5,2)$ & $(6,2)$ & $(6,3)$ & $(7,3)$ & $(8,4)$\\
+\midrule
+Fault sets & 7 & 176 & 4944 & 60460 & special & special\\
+Representatives & 2 & 8 & 33 & 170 & 1 & 1\\
+Paths & 25 & 221 & 1852 & 17361 & 325 & 1596\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small Two Python implementations check the finite cases. No Lean verification. AI systems developed and checked this argument under Sinity's direction. No human peer review or priority claim.}
+\end{document}
