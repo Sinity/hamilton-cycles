@@ -27,8 +27,7 @@ lower order term, with explicit bounds for *m* ≥ 2^128. The exact number is op
 ## Proof status
 
 AI systems developed, wrote and checked the proofs under Sinity's direction.
-There has been no independent human review. The papers on counting
-and memory have written proofs only. In the paper on products Lean verifies the inequality behind the
+There has been no independent human review. [Lean](cube/lean/) checks finite switching and counting given the patch and supply hypotheses. The short repairs and asymptotic estimates for the cube and the paper on memory have written proofs. In the paper on products Lean verifies the inequality behind the
 lower bound; the upper bound has a written proof. In the paper on prediction Lean verifies Theorem 1 (an inequality for all
 finite graphs) and Theorem 2 (the bound for the loss). Its other results,
 including those for the cube, have written proofs. The constant 0.2105 uses a short computation in exact
