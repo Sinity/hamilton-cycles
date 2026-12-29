@@ -11,12 +11,12 @@
 \hypersetup{pdftitle={The sharp vertex deletion bound for Hamilton paths in Johnson graphs},pdfauthor={Sinity}}
 \title{The sharp vertex deletion bound for Hamilton paths in Johnson graphs}
 \author{Sinity}
-\date{Research preprint \quad 28 December 2026}
+\date{Research preprint \quad 29 December 2026}
 \raggedbottom
 \begin{document}
 \maketitle
 \begin{abstract}
-After deleting at most $k(n-k)-3$ vertices from the Johnson graph $J(n,k)$, any two distinct remaining vertices are the ends of a spanning path. For $2\le k\le n-2$ the bound is sharp. The proof combines two disjoint trees for the pair case with an induction on coordinate layers. We give reproducible finite checks for the small cases and an explicit path for a reported obstruction in $J(6,3)$.
+After deleting at most $k(n-k)-3$ vertices from the Johnson graph $J(n,k)$, any two distinct remaining vertices are the ends of a spanning path. For $2\le k\le n-2$ the bound is sharp. The proof combines two disjoint trees for the pair case with an induction on coordinate layers. We give reproducible finite checks for the small cases and an explicit path for a reported obstruction in $J(6,3)$. The positive part was proved before by Carson1903 in Lean.
 \end{abstract}
 
 \section{The vertex question}
@@ -27,6 +27,8 @@ Write $h=n-k$. The vertices of $J(n,k)$ are the $k$-subsets of an $n$-set. Two v
 
 The upper bound is the observation of jamisans in \href{https://mathoverflow.net/questions/158635}{MathOverflow 158635}. Leave a vertex and exactly two of its neighbours, deleting the other $kh-2$ neighbours. A path between the two remaining neighbours through the vertex can use no other vertex, yet a vertex at distance two survives.
 
+\paragraph{Earlier work.} The lower bound was first proved by \href{https://github.com/lefttosolve2/open-math-agents/pull/165640}{Carson1903}, with a complete proof in Lean that was accepted on Left to Solve in December 2026. Its statement is the question: deleting fewer than $k(n-k)-2$ vertices leaves a Hamilton-connected graph. The proof below is a written one with finite checks by program.
+
 \paragraph{A disputed instance.}
 \href{https://arxiv.org/abs/2609.12617v1}{L\"u and Liu} give a degree-minus-three bound for edge failures and an $n-2$ guarantee for vertex failures for $n\ge5$ in the nontrivial range. At the start of \href{https://arxiv.org/pdf/2609.12617v1#page=15}{Section 4} they report an obstruction after deleting
 $123,134,146,345,356,456$ from $J(6,3)$, writing triples without braces. Here is a spanning path with their specified ends:
@@ -36,7 +38,7 @@ $123,134,146,345,356,456$ from $J(6,3)$, writing triples without braces. Here is
 156,256,236,234,346,246,245.
 \end{gathered}
 \]
-Each consecutive pair shares two elements. All fourteen surviving triples occur. Counting by the next vertex with a fixed final vertex gives $17\,008$ such paths, oriented from $235$ to $245$.
+Each consecutive pair shares two elements. All fourteen surviving triples occur. An exhaustive check by \href{https://github.com/lefttosolve2/open-math-agents/issues/346811}{drdedge} on 23~December 2026 had already shown that no deletion of six vertices from $J(6,3)$ is an obstruction. Counting by the next vertex with a fixed final vertex gives $17\,008$ such paths, oriented from $235$ to $245$.
 
 We prove the lower bound by induction on $n$. Complementation exchanges $k,h$, so assume $k\le h$. Singleton layers are complete. We treat pairs separately and give all finite checks in Section~5.
 
@@ -122,5 +124,5 @@ Paths & 25 & 221 & 1852 & 17361 & 325 & 1596\\
 \bottomrule
 \end{tabular}
 \end{center}
-{\small Two Python implementations check the finite cases. No Lean verification. AI systems developed and checked this argument under Sinity's direction. No human peer review or priority claim.}
+{\small Two Python implementations check the finite cases. This proof is not in Lean. AI systems developed and checked this argument under Sinity's direction. No human peer review or priority claim.}
 \end{document}

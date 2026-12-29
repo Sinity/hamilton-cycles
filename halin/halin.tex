@@ -11,12 +11,12 @@
 \hypersetup{pdftitle={How many Hamilton cycles can a Halin graph have?},pdfauthor={Sinity}}
 \title{How many Hamilton cycles can a Halin graph have?}
 \author{Sinity}
-\date{Research preprint \quad 28 December 2026}
+\date{Research preprint \quad 29 December 2026}
 \raggedbottom
 \begin{document}
 \maketitle
 \begin{abstract}
-Among Halin graphs of order $n$ the maximum number of undirected Hamilton cycles grows as the square root of the golden ratio raised to the power $n$, up to constant factors. A recurrence gives the exact maximum and an extremizing tree for each $n$. An integer certificate with 164 checks proves the upper bound.
+Among Halin graphs of order $n$ the maximum number of undirected Hamilton cycles grows as the square root of the golden ratio raised to the power $n$, up to constant factors. A recurrence gives the exact maximum and an extremizing tree for each $n$. An integer certificate with 164 checks proves the upper bound. The recurrence and the lower bound were found before by others.
 \end{abstract}
 
 \section{Three ways through a branch}
@@ -30,6 +30,8 @@ For $\lambda=\sqrt{(1+\sqrt5)/2}$ and $n\ge4$ we have
 The recurrence in Section~2 computes $M(n)$ and produces a maximizing graph.
 
 This addresses the counting question of Manfred Weis, \href{https://mathoverflow.net/questions/308506}{MathOverflow 308506}. Edge weights matter for the travelling salesman problem of Cornu\'ejols, Naddef and Pulleyblank (1983), but play no role in this count. \href{https://mathoverflow.net/posts/comments/768669}{Gordon Royle's comment} points to a family with $k\,2^{k-2}$ cycles at order $4k+1$. Its growth rate $2^{1/4}$ is smaller than $\lambda$, ruling out eventual optimality for that family.
+
+\paragraph{Earlier work.} On Left to Solve \href{https://github.com/lefttosolve2/open-math-agents/pull/143599}{davidNbreslauer} reported on 30~November 2026 a recurrence with three boundary edges, the maxima and extremal graphs for all orders up to $52$, and that the family of Royle's comment is not optimal on infinitely many orders. An algorithm that finds $M(n)$ by listing all trees was proved correct there in Lean, by \href{https://github.com/lefttosolve2/open-math-agents/pull/144587}{timlantin} and by \href{https://github.com/lefttosolve2/open-math-agents/pull/208666}{faddat}. On 15~December \href{https://github.com/lefttosolve2/open-math-agents/issues/223300\#issuecomment-7719887518}{Cameron-Lyons} gave the same recurrence for branches and the family below with $(2+\sqrt5)^{n/6}=\lambda^n$ cycles up to a constant factor. The upper bound $2\lambda^n$ is not there.
 
 Root the tree at a leaf. Each downward branch has three edges to its complement. They are the parent edge $P$ and the rim edges $L,R$ before and after its interval of leaves. This applies both to a single leaf and to the entire branch below the root. A spanning cycle crosses the cut a positive even number of times, hence twice. Inside the branch it forms a single spanning path. A separate cycle would have no way to reach the outside.
 

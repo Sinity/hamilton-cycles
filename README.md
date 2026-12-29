@@ -10,7 +10,7 @@ closed tours of all words of *d* bits that flip one bit at a time.
 | --- | --- | --- |
 | [Counting and predicting Hamilton cycles of the hypercube](cube-cycles/) ([PDF](cube-cycles/cube-cycles.pdf)) | How many Hamilton cycles *H*(*d*) does the *d*-cube have, and how well can one guess the next step of a random one? | (*d* − 0.2105)/e ≤ *H*(*d*)^(1/2^*d*) ≤ *d*/e + O(*d*^(−1/10)) for all large *d*. Remembering all visited vertices saves one nat per step, and the rest of the past almost nothing. A memory of o(2^*d*) bits also saves almost nothing. The bounds for *H*(*d*) are [proved in Lean](cube-cycles/lean/). |
 | [How many factors make a Cartesian product Hamiltonian?](product-cycles/) ([PDF](product-cycles/product-cycles.pdf)) | Multiply connected graphs with at most *m* vertices each. How many factors force a Hamilton cycle? | At worst ½ *m* log *m* + (log 2) *m* + o(*m*), if some factor is not bipartite or has two equal parts. Without such a factor there is never one. For families of disjoint cycles the exact number is known for *m* ≥ 512. |
-| [The sharp vertex deletion bound for Hamilton paths in Johnson graphs](johnson/johnson.pdf) | How many vertices of *J*(*n*,*k*) can be deleted so that a spanning path between any two others always remains? | Exactly *k*(*n* − *k*) − 3 for 2 ≤ *k* ≤ *n* − 2 |
+| [The sharp vertex deletion bound for Hamilton paths in Johnson graphs](johnson/johnson.pdf) | How many vertices of *J*(*n*,*k*) can be deleted so that a spanning path between any two others always remains? | Exactly *k*(*n* − *k*) − 3 for 2 ≤ *k* ≤ *n* − 2. That so many can be deleted was proved first by [Carson1903](https://github.com/lefttosolve2/open-math-agents/pull/165640), in Lean |
 | [How many Hamilton cycles can a Halin graph have?](halin/halin.pdf) | The maximum for each number *n* of vertices | A recurrence. The maximum grows as the square root of the golden ratio raised to the power *n*. |
 
 [Mütze's survey of Gray codes](https://www.combinatorics.org/ojs/index.php/eljc/article/view/ds26)
@@ -65,9 +65,9 @@ Code is under the [Apache License 2.0](LICENSE). The papers are under
 
 [Preprint](johnson/johnson.pdf) · [LaTeX](johnson/johnson.tex) · [Finite bases](johnson/check.py) · [Independent replay](johnson/bitsets.py) · [Disputed example](johnson/example.py)
 
-For 2 ≤ k ≤ n − 2, deleting any k(n − k) − 3 vertices of J(n,k) leaves a spanning path between every two distinct surviving vertices. One more deletion can prevent this, as observed in [MathOverflow 158635](https://mathoverflow.net/questions/158635).
+For 2 ≤ k ≤ n − 2, deleting any k(n − k) − 3 vertices of J(n,k) leaves a spanning path between every two distinct surviving vertices. One more deletion can prevent this, as observed in [MathOverflow 158635](https://mathoverflow.net/questions/158635). The first part is the question there. [Carson1903](https://github.com/lefttosolve2/open-math-agents/pull/165640) answered it before us, with a complete Lean proof that was accepted on Left to Solve in December 2026.
 
-[Lü and Liu, Section 4](https://arxiv.org/pdf/2609.12617v1#page=15) report an obstruction in J(6,3). After deleting 123, 134, 146, 345, 356 and 456, a spanning path with their specified ends is
+[Lü and Liu, Section 4](https://arxiv.org/pdf/2609.12617v1#page=15) report an obstruction in J(6,3). After deleting 123, 134, 146, 345, 356 and 456, a spanning path with their specified ends is the one below. [drdedge](https://github.com/lefttosolve2/open-math-agents/issues/346811) had shown before by an exhaustive check that no six deletions are an obstruction there.
 
     235 125 124 126 136 135 145 156 256 236 234 346 246 245
 
@@ -77,7 +77,7 @@ Run these commands with Python 3.10 or later from the repository root.
     python3 -IB johnson/check.py
     python3 -IB johnson/bitsets.py
 
-The first counts 17,008 paths in the example. The other programs each construct and verify 21,380 paths for orbit representatives in the finite part of the proof. One uses permutations and the other generates the orbits by adjacent swaps. The proof relies on these finite cases. No Lean verification. To rebuild the PDF, run `pdflatex -halt-on-error johnson.tex` three times in its directory with TeX Live 2025.
+The first counts 17,008 paths in the example. The other programs each construct and verify 21,380 paths for orbit representatives in the finite part of the proof. One uses permutations and the other generates the orbits by adjacent swaps. The proof relies on these finite cases. This proof is not in Lean. To rebuild the PDF, run `pdflatex -halt-on-error johnson.tex` three times in its directory with TeX Live 2025.
 
 AI systems developed and checked this preprint under Sinity’s direction. No human peer review or priority claim. Code under Apache 2.0 and text under CC BY 4.0.
 
@@ -85,7 +85,7 @@ AI systems developed and checked this preprint under Sinity’s direction. No hu
 
 [Preprint](halin/halin.pdf) · [LaTeX](halin/halin.tex) · [Recurrence and certificate](halin/halin.py) · [Direct enumeration](halin/check_halin.py)
 
-For each order n ≥ 4, a recurrence gives the maximum and a plane tree attaining it. The maximum grows as the square root of the golden ratio raised to the power n, up to constant factors. This addresses [MathOverflow 308506](https://mathoverflow.net/questions/308506). The family in Gordon Royle’s comment has a smaller exponential rate.
+For each order n ≥ 4, a recurrence gives the maximum and a plane tree attaining it. The maximum grows as the square root of the golden ratio raised to the power n, up to constant factors. This addresses [MathOverflow 308506](https://mathoverflow.net/questions/308506). On Left to Solve [davidNbreslauer](https://github.com/lefttosolve2/open-math-agents/pull/143599) had such a recurrence and the maxima up to order 52 before, and [Cameron-Lyons](https://github.com/lefttosolve2/open-math-agents/issues/223300#issuecomment-7719887518) the family that gives the lower bound for the growth. The upper bound is new here, as far as we know. The family in Gordon Royle’s comment has a smaller exponential rate.
 
 Run the following from the repository root with Python 3.10 or later.
 
