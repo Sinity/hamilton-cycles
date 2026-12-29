@@ -208,7 +208,7 @@
   \itemsep2pt\parsep0pt\@openbib@code\usecounter{enumiv}\let\p@enumiv\@empty\renewcommand\theenumiv{\@arabic\c@enumiv}}%
   \sloppy\sfcode`\.\@m}{\endlist}
 \makeatother
-\field{HAMILTON CYCLES}\shorttitle{Counting and predicting Hamilton cycles of the hypercube}\paperdate{28 December 2026}
+\field{HAMILTON CYCLES}\shorttitle{Counting and predicting Hamilton cycles of the hypercube}\paperdate{29 December 2026}
 \hypersetup{pdftitle={Counting and predicting Hamilton cycles of the hypercube},pdfsubject={The number of Hamilton cycles of the d-dimensional cube, and how well the next step of a random one can be guessed with full or bounded memory},pdfkeywords={hypercube, Gray code, Hamilton cycle, perfect matching, prediction, memory, entropy, Lean}}
 \newcommand{\E}{\mathbb E}\newcommand{\Prob}{\mathbb P}\renewcommand{\P}{\mathbb P}
 \newcommand{\F}{\mathcal F}\newcommand{\T}{\mathbb T}
@@ -227,7 +227,7 @@ Let $H(d)$ be the number of Hamilton cycles of the $d$-dimensional hypercube, th
 \[
  \frac{d-0.2105}e\ \le\ H(d)^{1/2^d}\ \le\ \frac de+O(d^{-1/10}).
 \]
-Hence at least a proportion $\exp(-0.2105\cdot2^d/d)$ of all $2$-factors of the cube are Hamilton cycles. We then follow a uniformly random Hamilton cycle and guess each next step. A predictor that remembers all visited vertices saves one nat per step compared with guessing uniformly among the $d$ directions. To remember more of the past is worth almost nothing, and a memory of $o(2^d)$ bits is also worth almost nothing, even if the predictor knows the current vertex and the time. The first of these two results rests on an inequality for all finite graphs, which is proved in Lean. It concerns the numbers of unvisited neighbours that a random Hamilton cycle finds.
+These bounds are proved in Lean. Hence at least a proportion $\exp(-0.2105\cdot2^d/d)$ of all $2$-factors of the cube are Hamilton cycles. We then follow a uniformly random Hamilton cycle and guess each next step. A predictor that remembers all visited vertices saves one nat per step compared with guessing uniformly among the $d$ directions. To remember more of the past is worth almost nothing, and a memory of $o(2^d)$ bits is also worth almost nothing, even if the predictor knows the current vertex and the time. The first of these two results rests on an inequality for all finite graphs, which is also proved in Lean. It concerns the numbers of unvisited neighbours that a random Hamilton cycle finds.
 \end{abstract}
 
 \section{Results}
@@ -933,11 +933,15 @@ What is the right order of the largest gain with $b$ bits? Theorem~\ref{memory} 
 \end{question}
 
 \section{Verification and provenance}\label{s:verification}
-\paragraph{Lean.} The files \lean{TourRank.lean} and \lean{TourLoss.lean} contain a complete proof of Theorems~\ref{rank} and~\ref{loss}. There a path is a list without repetitions that contains every vertex, starts at $o$ and has adjacent consecutive entries. The file \lean{CubeSwitch.lean} contains the finite counting step of Section~\ref{s:switch}. It takes the joining of two layers (Lemmas \ref{family} and~\ref{join}), a lower bound for the number of matchings that can be switched, and the existence of short repairs as hypotheses. All of them compile with Lean 4.37.1 and Mathlib and use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. They are in the public repository \href{https://github.com/Sinity/hamilton-cycles}{Sinity/hamilton-cycles}, in the directories \lean{prediction} and \lean{cube/lean}.
+\paragraph{Lean.} Theorem~\ref{main} is proved in Lean, as \lean{CubeCount.hamilton_bounds}. The statement uses Mathlib's definition of a Hamilton cycle and counts edge sets. It says that there are $C$ and $d_0$ such that both bounds hold for all $d\ge d_0$, with the error term $C\,d^{-1/10}$. Nothing is assumed, and the cited theorems of Br\`egman \cite{B} and Schrijver \cite{S} are proved there too. The formal proof follows Sections \ref{s:pm} to~\ref{s:constant} with some changes. For the upper bound a weighted form of Br\`egman's inequality replaces the entropy argument. In Section~\ref{s:undo} both digraphs are compared with a finite tree, without a limit theorem. In Section~\ref{s:constant} it takes $y_0=\frac{11}{45}$, and Lean's kernel evaluates the rational sums.
+
+The files \lean{TourRank.lean} and \lean{TourLoss.lean} contain a complete proof of Theorems~\ref{rank} and~\ref{loss}. There a path is a list without repetitions that contains every vertex, starts at $o$ and has adjacent consecutive entries. The file \lean{CubeSwitch.lean} contains the finite counting step of Section~\ref{s:switch}. It takes the joining of two layers (Lemmas \ref{family} and~\ref{join}), a lower bound for the number of matchings that can be switched, and the existence of short repairs as hypotheses. All these files compile with Lean 4.37.1 and Mathlib and use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. They are in the public repository \href{https://github.com/Sinity/hamilton-cycles}{Sinity/hamilton-cycles}, in the directories \lean{cube-cycles/lean}, \lean{prediction} and \lean{cube/lean}.
 \begin{center}\small\renewcommand{\arraystretch}{1.12}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{60mm}>{\raggedright\arraybackslash}p{87mm}@{}}\toprule
 {\sffamily\bfseries Statement}&{\sffamily\bfseries Proof}\\\midrule
-Theorem \ref{main}, Corollary \ref{cor}&written, with the exact computation \lean{constant.py}\\
+Theorem \ref{main}&Lean: \lean{CubeCount.hamilton_bounds}, also written, with the exact computation \lean{constant.py}\\
+$H(d)^{1/2^d}=(1+o(1))\,d/e$&Lean: \lean{CubeCount.hamilton_growth}\\
+Corollary \ref{cor}&written\\
 Counting outputs in Lemma \ref{switch}&component: \lean{CubeSwitch.Patch.output_count}, \lean{tour_bound}, \lean{all_switches_bound}, \lean{zero_switch}\\
 Theorem \ref{rank}&Lean: \lean{TourRank.sum_prod_rank_le}\\
 Inequality (\ref{claim}), for any $b$ with (\ref{b})&Lean: \lean{TourRank.weight_sum_le}\\
@@ -948,9 +952,9 @@ Theorems \ref{memory}, \ref{tail}, \ref{message}, Corollary \ref{generator}&writ
 \end{tabular}\end{center}
 Mathlib's own Hamilton cycles give paths in the sense above, by \lean{TourRank.isPathFrom_order}.
 
-\paragraph{Programs.} \lean{constant.py} proves the constant in Section~\ref{s:constant} in rational arithmetic with the standard library only. \lean{small.py} checks Theorem~\ref{rank}, the reflected Gray code, the expansion (\ref{neg}), Lemma~\ref{incidence} and other finite steps on small cubes. No proof depends on \lean{small.py}.
+\paragraph{Programs.} \lean{constant.py} proves the constant of the written proof in Section~\ref{s:constant} in rational arithmetic with the standard library only. \lean{small.py} checks Theorem~\ref{rank}, the reflected Gray code, the expansion (\ref{neg}), Lemma~\ref{incidence} and other finite steps on small cubes. No proof depends on \lean{small.py}.
 
-\paragraph{Editions.} This text replaces three preprints of 27 December 2026: \emph{Counting Hamilton cycles in the hypercube up to a bounded additive term}, \emph{Predicting the next step of a random Hamilton cycle} and \emph{Predicting a random Hamilton cycle of the hypercube takes linear memory}. An earlier working paper had $\lambda=1$ with the error $O(\log d)$ for the root.
+\paragraph{Editions.} This second edition adds the Lean proof of Theorem~\ref{main}. The theorems and the written proofs are those of the \href{https://github.com/Sinity/hamilton-cycles/blob/f0137f90573fb7b2db990ef06f94f85c45e4fb8c/cube-cycles/cube-cycles.pdf}{first edition} of 28 December 2026. This text replaces three preprints of 27 December 2026: \emph{Counting Hamilton cycles in the hypercube up to a bounded additive term}, \emph{Predicting the next step of a random Hamilton cycle} and \emph{Predicting a random Hamilton cycle of the hypercube takes linear memory}. An earlier working paper had $\lambda=1$ with the error $O(\log d)$ for the root.
 
 \provenance{Sinity directed the work. AI systems developed the arguments, the formal proofs, the programs and the text, and other AI systems checked the written proofs. There has been no independent human review. A literature search on 27 December 2026 found no earlier proof of these results. It was not exhaustive, and there is no claim of priority. Text licensed CC BY 4.0, code Apache 2.0.}
 

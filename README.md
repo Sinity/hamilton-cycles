@@ -8,7 +8,7 @@ closed tours of all words of *d* bits that flip one bit at a time.
 
 | Paper | Question | Answer |
 | --- | --- | --- |
-| [Counting and predicting Hamilton cycles of the hypercube](cube-cycles/) ([PDF](cube-cycles/cube-cycles.pdf)) | How many Hamilton cycles *H*(*d*) does the *d*-cube have, and how well can one guess the next step of a random one? | (*d* − 0.2105)/e ≤ *H*(*d*)^(1/2^*d*) ≤ *d*/e + O(*d*^(−1/10)) for all large *d*. Remembering all visited vertices saves one nat per step, and the rest of the past almost nothing. A memory of o(2^*d*) bits also saves almost nothing. |
+| [Counting and predicting Hamilton cycles of the hypercube](cube-cycles/) ([PDF](cube-cycles/cube-cycles.pdf)) | How many Hamilton cycles *H*(*d*) does the *d*-cube have, and how well can one guess the next step of a random one? | (*d* − 0.2105)/e ≤ *H*(*d*)^(1/2^*d*) ≤ *d*/e + O(*d*^(−1/10)) for all large *d*. Remembering all visited vertices saves one nat per step, and the rest of the past almost nothing. A memory of o(2^*d*) bits also saves almost nothing. The bounds for *H*(*d*) are [proved in Lean](cube-cycles/lean/). |
 | [How many factors make a Cartesian product Hamiltonian?](product-cycles/) ([PDF](product-cycles/product-cycles.pdf)) | Multiply connected graphs with at most *m* vertices each. How many factors force a Hamilton cycle? | At worst ½ *m* log *m* + (log 2) *m* + o(*m*), if some factor is not bipartite or has two equal parts. Without such a factor there is never one. For families of disjoint cycles the exact number is known for *m* ≥ 512. |
 | [The sharp vertex deletion bound for Hamilton paths in Johnson graphs](johnson/johnson.pdf) | How many vertices of *J*(*n*,*k*) can be deleted so that a spanning path between any two others always remains? | Exactly *k*(*n* − *k*) − 3 for 2 ≤ *k* ≤ *n* − 2 |
 | [How many Hamilton cycles can a Halin graph have?](halin/halin.pdf) | The maximum for each number *n* of vertices | A recurrence. The maximum grows as the square root of the golden ratio raised to the power *n*. |
@@ -31,10 +31,10 @@ The first paper joins [the count](cube/hamilton-cubes.pdf), [prediction](predict
 ## Proof status
 
 AI systems developed, wrote and checked the proofs under Sinity's direction.
-There has been no independent human review. [Lean](cube/lean/) checks finite switching and counting given the patch and supply hypotheses. The short repairs and asymptotic estimates for the cube and the paper on memory have written proofs. In the paper on products Lean verifies the inequality behind the
+There has been no independent human review. The bounds for the number of Hamilton cycles of the cube are [proved in Lean](cube-cycles/lean/) without hypotheses. An [earlier file](cube/lean/) has only the finite counting step, given the patch and supply hypotheses. The results on prediction and memory for the cube have written proofs. In the paper on products Lean verifies the inequality behind the
 lower bound; the upper bound has a written proof. For prediction Lean verifies an inequality for all
-finite graphs and the resulting bound for the loss (Theorems 1.7 and 1.8). The other results,
-including those for the cube, have written proofs. The constant 0.2105 uses a short computation in exact
+finite graphs and the resulting bound for the loss (Theorems 1.7 and 1.8). The other results
+have written proofs. In the written proof of the count, the constant 0.2105 uses a short computation in exact
 rational arithmetic, which needs only the Python standard library:
 
     python3 cube-cycles/programs/constant.py
@@ -46,7 +46,7 @@ results. It was not exhaustive, and no claim of priority is made.
 
 Run `pdflatex` three times on the source with TeX Live 2025.
 
-The Lean files in `prediction` and `products` need Lean 4.37.1 and Mathlib:
+For the count see [its page](cube-cycles/lean/). The Lean files in `prediction` and `products` need Lean 4.37.1 and Mathlib:
 
 ```sh
 git clone --depth 1 --branch v4.37.1 https://github.com/leanprover-community/mathlib4.git mathlib4
