@@ -2,7 +2,7 @@
 
 **Sinity · 28 December 2026 · Research preprint, second edition**
 
-[Paper (PDF)](product-cycles.pdf) · [LaTeX](product-cycles.tex) · [Finite checks](programs/small.py) · [Lean](../products/StarProduct.lean)
+[Paper (PDF)](product-cycles.pdf) · [LaTeX](product-cycles.tex) · [Finite checks](programs/small.py) · [Lean](lean/)
 
 Take the Cartesian product of finite connected graphs, each with between 2 and *m* vertices. If every factor is bipartite with parts of different sizes, the product has no Hamilton cycle. Otherwise a Hamilton cycle exists as soon as there are enough factors.
 
@@ -15,13 +15,19 @@ This edition replaces two earlier papers: the [first edition](../products/hamilt
 
 ## What Lean proves
 
-| Paper | Declaration in `StarProduct` | Scope |
+The complete Lean 4 proof in [`lean/`](lean/) (Lean 4.37.1, Mathlib `58f6e1ab`) checks the main theorem (Theorem 1.1), the cover threshold (Theorem 1.2 for covers), the 2-factor lower bound, and the excluded products using only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry` and no `native_decide`.
+
+| Paper | Declaration in `ProductCycles` | Scope |
 | --- | --- | --- |
-| The inequality behind the lower bounds for Hamilton cycles and disjoint cycles | `two_regular`, `not_hamiltonian` | complete |
+| Theorem 1.1 (bounds on `T(m)` for `m ≥ 2^128`) | `main_bounds` | complete |
+| Theorem 1.1 (asymptotics `T(m) = ½ m log m + (log 2) m + O(m/n)`, `n → ∞`) | `main_asymptotics` | complete |
+| Theorem 1.2 (exact cover threshold `T₁(m)` for all `m ≥ 2`) | `coverThreshold` | complete |
+| Theorem 1.2 (2-factor lower bound for all `m ≥ 5`) | `twoFactor_lower` | complete |
+| Section 1 (excluded non-admissible products) | `excludedProducts` | complete |
 
-**Written proofs, not in Lean:** the logarithms in these bounds, the lower bound for cycles that may repeat an edge, and all upper bounds.
+**Written proof, not yet in Lean:** the upper bound of Theorem 1.2 for `2`-factors (`m ≥ 512`).
 
-A separate AI session of the same model family read the whole paper, tested its steps with programs of its own and rebuilt the Lean file. There was no human review, and we make no claim of priority.
+A separate AI session checked the formal statements in `lean/Products30/Statement.lean` against `product-cycles.tex` and verified the complete build and `#print axioms` output (`lean/Products30/Axioms.lean`). There was no human review, and we make no claim of priority.
 
 ## Reproduce
 
@@ -29,7 +35,7 @@ From the root of the repository:
 
 ```sh
 python3 -I -B product-cycles/programs/small.py    # a few seconds, no proof depends on it
-products/check.sh mathlib4                        # see the main page for mathlib4
+cd product-cycles/lean && lake exe cache get && lake build Products30.Axioms
 ```
 
 To typeset the paper, run `pdflatex product-cycles.tex` three times in this folder.
